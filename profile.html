@@ -1,11 +1,10 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlixTOK Profile</title>
+<title>FlixTOK Messages</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -15,90 +14,51 @@ body {
   background: #080808;
   color: white;
   font-family: Arial, sans-serif;
-  padding-bottom: 85px;
+  min-height: 100vh;
+  padding-bottom: 80px;
   visibility: hidden;
 }
 
 header {
-  text-align: center;
   padding: 20px;
+  text-align: center;
   color: #ff3158;
-  font-size: 27px;
+  font-size: 26px;
   font-weight: bold;
 }
 
-.profile {
+#status {
   text-align: center;
-  padding: 25px;
-}
-
-.avatar {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: #ff3158;
-  margin: auto;
-  display: grid;
-  place-items: center;
-  font-size: 40px;
-}
-
-.stats {
-  display: flex;
-  justify-content: space-around;
-  margin: 25px 0;
-  gap: 8px;
-}
-
-.stats div {
-  font-size: 13px;
   color: #aaa;
+  padding: 20px;
 }
 
-.stats strong {
-  display: block;
-  font-size: 20px;
-  color: white;
-  margin-bottom: 5px;
-}
-
-button {
-  padding: 12px 25px;
-  background: #ff3158;
-  color: white;
-  border: none;
-  border-radius: 7px;
+.conversation {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid #222;
   cursor: pointer;
 }
 
-input {
-  margin-top: 15px;
-  color: white;
-  max-width: 100%;
-}
-
-#email, #message {
-  color: #aaa;
-  overflow-wrap: anywhere;
-}
-
-#logoutButton {
-  margin-top: 18px;
-  background: #333;
-}
-
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-}
-
-.video-grid div {
-  height: 130px;
-  background: #252525;
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #ff3158;
   display: grid;
   place-items: center;
-  font-size: 25px;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.details { flex: 1; }
+
+.details p {
+  color: #aaa;
+  font-size: 13px;
+  margin: 6px 0 0;
 }
 
 nav {
@@ -123,54 +83,11 @@ nav a {
 
 <body>
 
-<header>My Profile</header>
+<header>Messages 💬</header>
 
-<div class="profile">
+<p id="status">Loading conversations...</p>
 
-  <div class="avatar">👤</div>
-
-  <h2 id="profileName">Loading profile...</h2>
-  <h3 id="username">@flixuser</h3>
-  <p id="email"></p>
-
-  <p>Welcome to my FlixTOK profile!</p>
-
-  <div class="stats">
-    <div>
-      <strong id="postCount">0</strong>
-      Posts
-    </div>
-
-    <div>
-      <strong id="followerCount">0</strong>
-      Followers
-    </div>
-
-    <div>
-      <strong id="followingCount">0</strong>
-      Following
-    </div>
-  </div>
-
-  <button id="editButton">Edit Username</button>
-
-  <br><br>
-
-  <input type="file" accept="image/*">
-
-  <p id="message"></p>
-
-  <button id="logoutButton">Log out</button>
-
-</div>
-
-<h3 style="padding:15px;">My Videos</h3>
-
-<div class="video-grid">
-  <div>🎬</div>
-  <div>🎬</div>
-  <div>🎬</div>
-</div>
+<div id="conversationList"></div>
 
 <nav>
   <a href="feed.html">Home</a>
@@ -184,138 +101,95 @@ nav a {
 import { auth, db } from "./firebase.js";
 
 import {
-  onAuthStateChanged,
-  signOut
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
-  doc,
-  getDoc,
-  setDoc,
   collection,
-  getDocs
+  query,
+  where,
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const profileName = document.getElementById("profileName");
-const username = document.getElementById("username");
-const email = document.getElementById("email");
-const message = document.getElementById("message");
+const status = document.getElementById("status");
+const conversationList = document.getElementById("conversationList");
 
-const followerCount = document.getElementById("followerCount");
-const followingCount = document.getElementById("followingCount");
+let unsubscribe = null;
 
-let currentUser = null;
-
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, user => {
   if (!user) {
     window.location.replace("login.html");
     return;
   }
 
-  currentUser = user;
+  document.body.style.visibility = "visible";
 
-  try {
-    const userRef = doc(db, "users", user.uid);
-    const publicRef = doc(db, "publicProfiles", user.uid);
+  if (unsubscribe) unsubscribe();
 
-    const [userSnapshot, publicSnapshot, followsSnapshot] =
-      await Promise.all([
-        getDoc(userRef),
-        getDoc(publicRef),
-        getDocs(collection(db, "follows"))
-      ]);
+  const conversationsQuery = query(
+    collection(db, "conversations"),
+    where("participants", "array-contains", user.uid)
+  );
 
-    let data = {};
+  unsubscribe = onSnapshot(
+    conversationsQuery,
+    snapshot => {
+      conversationList.innerHTML = "";
 
-    if (userSnapshot.exists()) {
-      data = userSnapshot.data();
+      if (snapshot.empty) {
+        status.textContent = "No conversations yet.";
+        return;
+      }
+
+      status.textContent = "Your conversations";
+
+      snapshot.forEach(item => {
+        const data = item.data();
+
+        const otherUserId = data.participants.find(
+          id => id !== user.uid
+        );
+
+        const otherName =
+          data.names?.[otherUserId] || "FlixTOK User";
+
+        const row = document.createElement("div");
+        row.className = "conversation";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = "👤";
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        const name = document.createElement("strong");
+        name.textContent = otherName;
+
+        const preview = document.createElement("p");
+        preview.textContent =
+          data.lastMessage || "Start a conversation";
+
+        details.append(name, preview);
+        row.append(avatar, details);
+
+        row.addEventListener("click", () => {
+          window.location.href =
+            "chat.html?user=" + encodeURIComponent(otherUserId);
+        });
+
+        conversationList.appendChild(row);
+      });
+    },
+    error => {
+      status.textContent =
+        "Could not load conversations: " + error.message;
     }
-
-    const fullName =
-      data.fullName || user.displayName || "FlixTOK User";
-
-    const userName =
-      data.username ||
-      (publicSnapshot.exists()
-        ? publicSnapshot.data().username
-        : "") ||
-      "flixuser";
-
-    profileName.textContent = fullName;
-    username.textContent = "@" + userName;
-    email.textContent = data.email || user.email || "";
-
-    // Create or update this user's public profile.
-    await setDoc(publicRef, {
-      fullName: fullName,
-      username: userName
-    }, { merge: true });
-
-    // Calculate follower and following totals.
-    let followers = 0;
-    let following = 0;
-
-    followsSnapshot.forEach(item => {
-      const follow = item.data();
-
-      if (follow.followingId === user.uid) {
-        followers++;
-      }
-
-      if (follow.followerId === user.uid) {
-        following++;
-      }
-    });
-
-    followerCount.textContent = followers;
-    followingCount.textContent = following;
-
-    message.textContent = "Profile loaded successfully.";
-
-  } catch (error) {
-    message.textContent = "Could not load profile: " + error.message;
-  }
+  );
 });
 
-document.getElementById("editButton").addEventListener("click", async () => {
-  if (!currentUser) return;
-
-  const newName = prompt("Enter your new username:");
-
-  if (!newName || !newName.trim()) return;
-
-  const cleanName = newName.trim().replace(/^@/, "");
-
-  try {
-    await Promise.all([
-      setDoc(
-        doc(db, "users", currentUser.uid),
-        { username: cleanName },
-        { merge: true }
-      ),
-
-      setDoc(
-        doc(db, "publicProfiles", currentUser.uid),
-        { username: cleanName },
-        { merge: true }
-      )
-    ]);
-
-    username.textContent = "@" + cleanName;
-    message.textContent = "Username updated successfully!";
-
-  } catch (error) {
-    message.textContent = "Could not update username: " + error.message;
-  }
-});
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    window.location.replace("login.html");
-  } catch (error) {
-    message.textContent = error.message;
-  }
+window.addEventListener("beforeunload", () => {
+  if (unsubscribe) unsubscribe();
 });
 </script>
 
