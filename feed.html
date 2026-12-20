@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixTOK Feed</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: black;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  padding: 18px;
+  text-align: center;
+  background: #111;
+  color: #ff3158;
+  font-size: 25px;
+  font-weight: bold;
+  z-index: 10;
+}
+
+.video {
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #252525;
+  position: relative;
+  border-bottom: 2px solid #333;
+}
+
+.video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.info {
+  position: absolute;
+  bottom: 100px;
+  left: 15px;
+  text-shadow: 1px 1px 4px black;
+}
+
+.actions {
+  position: absolute;
+  right: 15px;
+  bottom: 120px;
+  display: grid;
+  gap: 25px;
+  text-align: center;
+  font-size: 22px;
+}
+
+.actions button {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 28px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: #111;
+  padding: 16px 5px;
+  z-index: 10;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>FlixTOK</header>
+
+<section class="video">
+
+<video controls loop playsinline
+src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">
+</video>
+
+<div class="info">
+<h3>@flix_creator</h3>
+<p>Welcome to FlixTOK! 🎬</p>
+</div>
+
+<div class="actions">
+<button onclick="alert('Like!')">❤️</button>
+<button onclick="alert('Comments coming soon!')">💬</button>
+<button onclick="alert('Share coming soon!')">↗️</button>
+</div>
+
+</section>
+
+<nav>
+<a href="feed.html">Home</a>
+<a href="discover.html">Discover</a>
+<a href="upload.html">Upload</a>
+<a href="inbox.html">Inbox</a>
+<a href="profile.html">Profile</a>
+</nav>
+
+</body>
+  <style>
+body {
+  visibility: hidden;
+}
+</style>
+
+<script type="module" src="./auth-guard.js"></script>
+</html>

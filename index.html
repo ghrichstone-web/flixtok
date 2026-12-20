@@ -1,0 +1,96 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixTOK</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 35px 15px;
+  text-align: center;
+  color: #ff3158;
+  font-size: 38px;
+  font-weight: bold;
+}
+
+main {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+h2 {
+  font-size: 26px;
+}
+
+p {
+  color: #aaa;
+}
+
+button {
+  width: 90%;
+  padding: 16px;
+  margin: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #ff3158;
+  color: white;
+  font-size: 17px;
+}
+
+.secondary {
+  background: #252525;
+}
+</style>
+</head>
+
+<body>
+
+<header>FlixTOK</header>
+
+<main>
+<h2>Welcome to FlixTOK!</h2>
+
+<p>Discover, create and share amazing videos.</p>
+
+<br>
+
+<button onclick="location.href='login.html'">
+Login
+</button>
+
+<button class="secondary"
+onclick="location.href='register.html'">
+Create Account
+</button>
+
+<br><br>
+
+<button onclick="location.href='feed.html'">
+Explore Videos
+</button>
+
+</main>
+
+</body>
+  <style>
+body {
+  visibility: hidden;
+}
+</style>
+
+<script type="module" src="./auth-guard.js"></script>
+</html>

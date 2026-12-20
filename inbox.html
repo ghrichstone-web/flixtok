@@ -1,0 +1,256 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixTOK Inbox</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-bottom: 80px;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  visibility: hidden;
+}
+
+header {
+  padding: 20px;
+  text-align: center;
+  color: #ff3158;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.tabs {
+  display: flex;
+  justify-content: space-around;
+  padding: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.tabs button {
+  background: none;
+  color: white;
+  border: none;
+  font-size: 15px;
+  padding: 10px;
+}
+
+.tabs button.active {
+  color: #ff3158;
+  border-bottom: 2px solid #ff3158;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border-bottom: 1px solid #222;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ff3158;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.details { flex: 1; }
+
+.details p {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+#status {
+  color: #aaa;
+  text-align: center;
+  padding: 20px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 5px;
+  background: #181818;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+}
+</style>
+
+<script type="module" src="./auth-guard.js"></script>
+</head>
+
+<body>
+
+<header>Inbox</header>
+
+<div class="tabs">
+  <button id="messagesTab" class="active">Messages</button>
+  <button id="notificationsTab">Notifications 🔔</button>
+</div>
+
+<p id="status">Loading inbox...</p>
+<div id="content"></div>
+
+<nav>
+  <a href="feed.html">Home</a>
+  <a href="discover.html">Discover</a>
+  <a href="upload.html">Upload</a>
+  <a href="inbox.html">Inbox</a>
+  <a href="profile.html">Profile</a>
+</nav>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  collection,
+  getDocs,
+  query,
+  where
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const content = document.getElementById("content");
+const status = document.getElementById("status");
+const messagesTab = document.getElementById("messagesTab");
+const notificationsTab = document.getElementById("notificationsTab");
+
+let currentUser = null;
+
+function showMessages() {
+  content.innerHTML = "";
+
+  messagesTab.classList.add("active");
+  notificationsTab.classList.remove("active");
+
+  status.textContent = "Messages";
+
+  const item = document.createElement("div");
+  item.className = "message";
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = "👤";
+
+  const details = document.createElement("div");
+  details.className = "details";
+
+  const title = document.createElement("strong");
+  title.textContent = "Welcome to FlixTOK";
+
+  const description = document.createElement("p");
+  description.textContent = "Your social community starts here!";
+
+  details.append(title, description);
+  item.append(avatar, details);
+  content.appendChild(item);
+}
+
+async function showNotifications() {
+  content.innerHTML = "";
+
+  messagesTab.classList.remove("active");
+  notificationsTab.classList.add("active");
+
+  status.textContent = "Loading notifications...";
+
+  try {
+    const notificationsQuery = query(
+      collection(db, "notifications"),
+      where("recipientId", "==", currentUser.uid)
+    );
+
+    const snapshot = await getDocs(notificationsQuery);
+
+    const notifications = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    notifications.sort((a, b) => {
+      const timeA = a.createdAt?.toMillis?.() || 0;
+      const timeB = b.createdAt?.toMillis?.() || 0;
+      return timeB - timeA;
+    });
+
+    content.innerHTML = "";
+
+    if (notifications.length === 0) {
+      status.textContent = "No notifications yet.";
+      return;
+    }
+
+    status.textContent = notifications.length + " notification(s)";
+
+    notifications.forEach(notification => {
+      const item = document.createElement("div");
+      item.className = "message";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = notification.type === "follow" ? "👤" : "🔔";
+
+      const details = document.createElement("div");
+      details.className = "details";
+
+      const title = document.createElement("strong");
+      title.textContent =
+        notification.type === "follow"
+          ? (notification.actorName || "Someone") + " started following you"
+          : "FlixTOK notification";
+
+      const description = document.createElement("p");
+      description.textContent = notification.message ||
+        "You have a new notification.";
+
+      details.append(title, description);
+      item.append(avatar, details);
+      content.appendChild(item);
+    });
+
+  } catch (error) {
+    status.textContent = "Could not load notifications: " + error.message;
+  }
+}
+
+messagesTab.addEventListener("click", showMessages);
+notificationsTab.addEventListener("click", showNotifications);
+
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  currentUser = user;
+  document.body.style.visibility = "visible";
+  showMessages();
+});
+</script>
+
+</body>
+</html>

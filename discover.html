@@ -1,0 +1,345 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixTOK Discover</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-bottom: 85px;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  visibility: hidden;
+}
+
+header {
+  padding: 20px;
+  color: #ff3158;
+  text-align: center;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.search { padding: 15px; }
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 25px;
+  border: none;
+  background: #222;
+  color: white;
+  font-size: 15px;
+}
+
+h3 { padding: 15px; }
+
+#results { padding: 10px; }
+
+.user-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px;
+  margin-bottom: 10px;
+  background: #191919;
+  border-radius: 10px;
+}
+
+.user-info { min-width: 0; }
+
+.user-info h4 {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.user-info p {
+  margin: 0;
+  color: #aaa;
+  font-size: 13px;
+}
+
+.follow-btn {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: #ff3158;
+  color: white;
+  font-weight: bold;
+}
+
+.follow-btn.following { background: #333; }
+
+.follow-btn:disabled { opacity: 0.6; }
+
+#message {
+  padding: 10px;
+  color: #ff8da3;
+  text-align: center;
+}
+
+.trending {
+  padding: 15px;
+  margin: 10px;
+  background: #191919;
+  border-radius: 10px;
+}
+
+.trending p { color: #aaa; }
+
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 5px;
+  background: #181818;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+}
+</style>
+
+<script type="module" src="./auth-guard.js"></script>
+</head>
+
+<body>
+
+<header>Discover</header>
+
+<div class="search">
+  <input
+    type="search"
+    id="searchInput"
+    placeholder="Search creators by name or username..."
+  >
+</div>
+
+<h3>👥 Suggested People</h3>
+<p id="message">Loading suggested people...</p>
+<div id="results"></div>
+
+<h3>🔥 Trending Hashtags</h3>
+
+<div class="trending">
+  <h3>#FlixTOK</h3>
+  <p>Explore new videos</p>
+</div>
+
+<div class="trending">
+  <h3>#Ghana</h3>
+  <p>Discover Ghanaian creators</p>
+</div>
+
+<div class="trending">
+  <h3>#DanceChallenge</h3>
+  <p>Watch popular dance videos</p>
+</div>
+
+<div class="trending">
+  <h3>#Comedy</h3>
+  <p>Enjoy funny videos</p>
+</div>
+
+<nav>
+  <a href="feed.html">Home</a>
+  <a href="discover.html">Discover</a>
+  <a href="upload.html">Upload</a>
+  <a href="inbox.html">Inbox</a>
+  <a href="profile.html">Profile</a>
+</nav>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  collection,
+  getDocs,
+  doc,
+  setDoc,
+  deleteDoc,
+  serverTimestamp,
+  writeBatch
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const searchInput = document.getElementById("searchInput");
+const results = document.getElementById("results");
+const message = document.getElementById("message");
+
+let currentUser = null;
+let allUsers = [];
+let following = new Set();
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  currentUser = user;
+
+  try {
+    const [usersSnapshot, followsSnapshot] = await Promise.all([
+      getDocs(collection(db, "publicProfiles")),
+      getDocs(collection(db, "follows"))
+    ]);
+
+    allUsers = usersSnapshot.docs
+      .map(item => ({
+        id: item.id,
+        ...item.data()
+      }))
+      .filter(item => item.id !== currentUser.uid);
+
+    following.clear();
+
+    followsSnapshot.forEach(item => {
+      const data = item.data();
+
+      if (data.followerId === currentUser.uid) {
+        following.add(data.followingId);
+      }
+    });
+
+    document.body.style.visibility = "visible";
+    displayUsers("");
+
+  } catch (error) {
+    document.body.style.visibility = "visible";
+    message.textContent = "Could not load people: " + error.message;
+  }
+});
+
+function displayUsers(searchText) {
+  results.innerHTML = "";
+
+  const term = searchText.trim().toLowerCase();
+
+  const matches = allUsers.filter(user => {
+    const name = (user.fullName || "").toLowerCase();
+    const username = (user.username || "").toLowerCase();
+
+    return !term ||
+      name.includes(term) ||
+      username.includes(term);
+  });
+
+  if (matches.length === 0) {
+    message.textContent = term
+      ? "No creators found."
+      : "No suggested people yet. Invite friends to join FlixTOK!";
+    return;
+  }
+
+  message.textContent = term
+    ? matches.length + " creator(s) found."
+    : "Discover people who have joined FlixTOK.";
+
+  matches.forEach(user => {
+    const isFollowing = following.has(user.id);
+
+    const card = document.createElement("div");
+    card.className = "user-card";
+
+    const info = document.createElement("div");
+    info.className = "user-info";
+
+    const name = document.createElement("h4");
+    name.textContent = user.fullName || "FlixTOK Creator";
+
+    const username = document.createElement("p");
+    username.textContent = "@" + (user.username || "user");
+
+    info.append(name, username);
+
+    const button = document.createElement("button");
+    button.className = "follow-btn";
+    button.textContent = isFollowing ? "Following" : "Follow";
+
+    if (isFollowing) {
+      button.classList.add("following");
+    }
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+
+      const followId = currentUser.uid + "_" + user.id;
+      const followRef = doc(db, "follows", followId);
+
+      try {
+        if (following.has(user.id)) {
+
+          await deleteDoc(followRef);
+          following.delete(user.id);
+
+        } else {
+
+          const batch = writeBatch(db);
+
+          const notificationRef = doc(
+            collection(db, "notifications")
+          );
+
+          const actorName =
+            currentUser.displayName || "A FlixTOK user";
+
+          batch.set(followRef, {
+            followerId: currentUser.uid,
+            followingId: user.id,
+            createdAt: serverTimestamp()
+          });
+
+          batch.set(notificationRef, {
+            recipientId: user.id,
+            actorId: currentUser.uid,
+            actorName: actorName,
+            type: "follow",
+            message: "started following you",
+            createdAt: serverTimestamp(),
+            read: false
+          });
+
+          await batch.commit();
+
+          following.add(user.id);
+        }
+
+        displayUsers(searchInput.value);
+
+      } catch (error) {
+        message.textContent =
+          "Follow action failed: " + error.message;
+
+        button.disabled = false;
+      }
+    });
+
+    card.append(info, button);
+    results.appendChild(card);
+  });
+}
+
+searchInput.addEventListener("input", () => {
+  displayUsers(searchInput.value);
+});
+</script>
+
+</body>
+</html>

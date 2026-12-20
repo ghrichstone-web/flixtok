@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixTOK Upload</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  color: #ff3158;
+  font-size: 27px;
+  font-weight: bold;
+}
+
+.container {
+  padding: 20px;
+}
+
+.upload-box {
+  border: 2px dashed #ff3158;
+  padding: 35px 15px;
+  text-align: center;
+  border-radius: 15px;
+  margin-top: 25px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 15px;
+  margin-top: 20px;
+  background: #202020;
+  border: 1px solid #444;
+  color: white;
+  border-radius: 8px;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 20px;
+  background: #ff3158;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 5px;
+  background: #181818;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>Upload Video</header>
+
+<div class="container">
+
+<div class="upload-box">
+<h2>🎬 Choose Your Video</h2>
+<p>Select a video from your phone</p>
+
+<input type="file" id="videoFile" accept="video/*">
+</div>
+
+<textarea id="caption" placeholder="Write a caption..."></textarea>
+
+<button onclick="uploadVideo()">Post Video</button>
+
+<p id="message"></p>
+
+</div>
+
+<nav>
+<a href="feed.html">Home</a>
+<a href="discover.html">Discover</a>
+<a href="upload.html">Upload</a>
+<a href="inbox.html">Inbox</a>
+<a href="profile.html">Profile</a>
+</nav>
+
+<script>
+function uploadVideo() {
+  const file = document.getElementById("videoFile").files[0];
+  const caption = document.getElementById("caption").value;
+
+  if (!file) {
+    alert("Please select a video first.");
+    return;
+  }
+
+  document.getElementById("message").textContent =
+    "Video selected: " + file.name +
+    ". Next, we'll connect video storage and publishing.";
+}
+</script>
+
+</body>
+  <style>
+body {
+  visibility: hidden;
+}
+</style>
+
+<script type="module" src="./auth-guard.js"></script>
+</html>

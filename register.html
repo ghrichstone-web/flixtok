@@ -1,0 +1,176 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Join FlixTOK</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+.container {
+  max-width: 400px;
+  margin: 35px auto;
+}
+
+h1 {
+  color: #ff3158;
+  text-align: center;
+  font-size: 36px;
+}
+
+h2, p { text-align: center; }
+p { color: #aaa; }
+
+input {
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  background: #181818;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 8px;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 22px;
+  background: #ff3158;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+a {
+  color: #ff3158;
+  text-decoration: none;
+}
+
+#message {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>FlixTOK</h1>
+<h2>Create Account</h2>
+<p>Join the FlixTOK community</p>
+
+<form id="registerForm">
+
+<input type="text" id="name"
+placeholder="Full name" required>
+
+<input type="text" id="username"
+placeholder="Username" required>
+
+<input type="email" id="email"
+placeholder="Email address" required>
+
+<input type="password" id="password"
+placeholder="Create password" minlength="8" required>
+
+<input type="password" id="confirmPassword"
+placeholder="Confirm password" minlength="8" required>
+
+<button type="submit" id="registerButton">
+Create Account
+</button>
+
+</form>
+
+<p id="message"></p>
+
+<p>Already have an account?
+<a href="login.html">Login</a>
+</p>
+
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+  createUserWithEmailAndPassword,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.getElementById("registerButton");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const username = document.getElementById("username").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  try {
+    button.disabled = true;
+    message.textContent = "Creating your account...";
+
+    const result = await createUserWithEmailAndPassword(
+      auth, email, password
+    );
+
+    await updateProfile(result.user, {
+      displayName: name
+    });
+
+   await setDoc(doc(db, "publicprofile", result.user.uid), {
+      fullName: name,
+      username: username,
+      email: email,
+      createdAt: serverTimestamp()
+    });
+
+    message.textContent = "Account and profile saved successfully!";
+
+    setTimeout(() => {
+      window.location.href = "feed.html";
+    }, 1000);
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+
+</body>
+</html>
