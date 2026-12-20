@@ -19,7 +19,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
 .video-card{position:relative;height:100vh;height:100dvh;width:100%;scroll-snap-align:start;background:#111;overflow:hidden}
 .video-card video{width:100%;height:100%;object-fit:cover;background:#111}
 .video-info{position:absolute;bottom:85px;left:14px;right:85px;z-index:3;text-shadow:0 1px 4px #000}
-.creator{font-size:16px;font-weight:bold;margin-bottom:9px}
+.creator-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:9px}
+.creator{font-size:16px;font-weight:bold}
+.follow-btn{border:1px solid white;background:#ff3158;color:white;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:bold}
+.follow-btn.following{background:#222;border-color:#aaa}
+.follow-btn:disabled{opacity:.6}
 .caption{font-size:14px;line-height:1.4;margin-bottom:12px;overflow-wrap:anywhere}
 .sound{font-size:13px}
 .actions{position:absolute;right:12px;bottom:105px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:19px}
@@ -81,7 +85,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
   <section id="commentsPanel">
     <div class="comments-header">
       <strong id="commentsTitle">Comments</strong>
-      <button id="closeComments" aria-label="Close comments">×</button>
+      <button id="closeComments">×</button>
     </div>
     <div id="commentsList">
       <div id="commentStatus">Loading comments...</div>
@@ -101,7 +105,7 @@ import {onAuthStateChanged} from
 
 import {
  collection,getDocs,query,orderBy,doc,getDoc,setDoc,deleteDoc,
- getCountFromServer,addDoc,serverTimestamp
+ getCountFromServer,addDoc,serverTimestamp,writeBatch
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const feed=document.getElementById("feed");
@@ -116,12 +120,8 @@ const commentSubmit=document.getElementById("commentSubmit");
 let currentUser=null;
 let activeVideoId=null;
 let activeCommentCount=null;
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,char=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- })[char]);
-}
+let following=new Set();
+let followReady=false;
 
 function formatDate(timestamp){
  if(!timestamp)return "Just now";
@@ -129,23 +129,94 @@ function formatDate(timestamp){
  return date.toLocaleString();
 }
 
+/* Load the signed-in user's following list */
+async function loadFollowing(){
+ const snapshot=await getDocs(collection(db,"follows"));
+ following.clear();
+
+ snapshot.forEach(item=>{
+   const data=item.data();
+   if(data.followerId===currentUser.uid){
+     following.add(data.followingId);
+   }
+ });
+ followReady=true;
+}
+
+/* Follow or unfollow a creator */
+async function toggleFollow(creatorId,creatorName,button){
+ if(!creatorId||creatorId===currentUser.uid)return;
+ if(button.disabled)return;
+
+ button.disabled=true;
+
+ const followId=currentUser.uid+"_"+creatorId;
+ const followRef=doc(db,"follows",followId);
+
+ try{
+   if(following.has(creatorId)){
+     await deleteDoc(followRef);
+     following.delete(creatorId);
+   }else{
+     const batch=writeBatch(db);
+     const notificationRef=doc(collection(db,"notifications"));
+
+     batch.set(followRef,{
+       followerId:currentUser.uid,
+       followingId:creatorId,
+       createdAt:serverTimestamp()
+     });
+
+     batch.set(notificationRef,{
+       recipientId:creatorId,
+       actorId:currentUser.uid,
+       actorName:currentUser.displayName||"A FlixTOK user",
+       type:"follow",
+       message:"started following you",
+       createdAt:serverTimestamp(),
+       read:false
+     });
+
+     await batch.commit();
+     following.add(creatorId);
+   }
+
+   updateFollowButton(button,creatorId);
+ }catch(error){
+   console.error("Follow error:",error);
+   alert("Follow action failed: "+error.message);
+ }finally{
+   button.disabled=false;
+ }
+}
+
+function updateFollowButton(button,creatorId){
+ const isFollowing=following.has(creatorId);
+ button.textContent=isFollowing?"Following":"Follow";
+ button.classList.toggle("following",isFollowing);
+}
+
 function createVideoCard(video,videoId,user){
  const card=document.createElement("section");
  card.className="video-card";
 
- const creator=escapeHTML(video.uploaderName||"FlixTOK creator");
- const caption=escapeHTML(video.caption||"");
+ const creator=video.uploaderName||"FlixTOK creator";
+ const caption=video.caption||"";
+ const creatorId=video.uploaderId||"";
 
  card.innerHTML=`
- <video src="${escapeHTML(video.videoUrl)}" loop muted playsinline preload="metadata"></video>
+ <video src="${video.videoUrl}" loop muted playsinline preload="metadata"></video>
  <div class="video-info">
-   <div class="creator">@${creator}</div>
-   <div class="caption">${caption}</div>
+   <div class="creator-line">
+     <div class="creator"></div>
+     <button class="follow-btn" type="button">Follow</button>
+   </div>
+   <div class="caption"></div>
    <div class="sound">♫ Original sound</div>
  </div>
  <div class="actions">
    <div class="action-wrap">
-     <button class="action like" aria-label="Like video">♥</button>
+     <button class="action like">♥</button>
      <div class="action-label like-count">0</div>
    </div>
    <div class="action-wrap">
@@ -157,6 +228,20 @@ function createVideoCard(video,videoId,user){
      <div class="action-label">Share</div>
    </div>
  </div>`;
+
+ card.querySelector(".creator").textContent="@"+creator;
+ card.querySelector(".caption").textContent=caption;
+
+ const followButton=card.querySelector(".follow-btn");
+
+ if(!creatorId||creatorId===user.uid){
+   followButton.style.display="none";
+ }else{
+   updateFollowButton(followButton,creatorId);
+   followButton.addEventListener("click",()=>{
+     toggleFollow(creatorId,creator,followButton);
+   });
+ }
 
  const likeButton=card.querySelector(".like");
  const likeCount=card.querySelector(".like-count");
@@ -173,7 +258,7 @@ function createVideoCard(video,videoId,user){
      likeButton.classList.toggle("liked",likeSnapshot.exists());
      likeCount.textContent=countSnapshot.data().count;
    }catch(error){
-     console.error("Like loading error:",error);
+     console.error("Like error:",error);
      likeCount.textContent="—";
    }
  }
@@ -209,7 +294,7 @@ function createVideoCard(video,videoId,user){
      }
    }catch(error){
      console.error("Like error:",error);
-     alert("Could not save your like. Please try again.");
+     alert("Could not save your like.");
    }finally{
      likeButton.disabled=false;
    }
@@ -222,13 +307,15 @@ function createVideoCard(video,videoId,user){
  card.querySelector(".share").addEventListener("click",async()=>{
    try{
      if(navigator.share){
-       await navigator.share({title:"FlixTOK video",text:caption,url:video.videoUrl});
+       await navigator.share({
+         title:"FlixTOK video",text:caption,url:video.videoUrl
+       });
      }else{
        await navigator.clipboard.writeText(video.videoUrl);
        alert("Video link copied!");
      }
    }catch(error){
-     if(error.name!=="AbortError")alert("Unable to share this video.");
+     if(error.name!=="AbortError")alert("Unable to share.");
    }
  });
 
@@ -241,21 +328,18 @@ async function openComments(videoId,countElement){
  activeVideoId=videoId;
  activeCommentCount=countElement;
  overlay.classList.add("open");
- commentsTitle.textContent="Comments";
  commentInput.value="";
  await loadComments();
 }
 
 async function loadComments(){
  commentsList.innerHTML='<div id="commentStatus">Loading comments...</div>';
-
  try{
-   const commentsQuery=query(
+   const snapshot=await getDocs(query(
      collection(db,"videos",activeVideoId,"comments"),
      orderBy("createdAt","asc")
-   );
+   ));
 
-   const snapshot=await getDocs(commentsQuery);
    commentsList.innerHTML="";
 
    if(snapshot.empty){
@@ -300,7 +384,6 @@ async function loadComments(){
            await loadComments();
            await refreshCommentCount();
          }catch(error){
-           console.error("Delete comment error:",error);
            alert("Could not delete comment.");
            remove.disabled=false;
          }
@@ -310,12 +393,9 @@ async function loadComments(){
 
      commentsList.appendChild(item);
    });
-
-   commentsList.scrollTop=commentsList.scrollHeight;
-
  }catch(error){
-   console.error("Comments loading error:",error);
-   commentsList.innerHTML='<div id="commentStatus">Could not load comments. Check your Firebase rules.</div>';
+   console.error("Comments error:",error);
+   commentsList.innerHTML='<div id="commentStatus">Could not load comments.</div>';
  }
 }
 
@@ -326,9 +406,7 @@ async function refreshCommentCount(){
      collection(db,"videos",activeVideoId,"comments")
    );
    activeCommentCount.textContent=result.data().count;
- }catch(error){
-   console.error("Comment count update error:",error);
- }
+ }catch(error){console.error(error);}
 }
 
 commentForm.addEventListener("submit",async event=>{
@@ -347,18 +425,16 @@ commentForm.addEventListener("submit",async event=>{
      {
        userId:currentUser.uid,
        username:currentUser.displayName||"FlixTOK user",
-       text:text,
+       text,
        createdAt:serverTimestamp()
      }
    );
-
    commentInput.value="";
    await loadComments();
    await refreshCommentCount();
-
  }catch(error){
-   console.error("Post comment error:",error);
-   alert("Could not post your comment. Please try again.");
+   console.error(error);
+   alert("Could not post your comment.");
  }finally{
    commentSubmit.disabled=false;
    commentSubmit.textContent="Post";
@@ -382,10 +458,12 @@ overlay.addEventListener("click",event=>{
 async function loadVideos(user){
  status.textContent="Loading videos...";
  try{
-   const videosQuery=query(
+   await loadFollowing();
+
+   const snapshot=await getDocs(query(
      collection(db,"videos"),orderBy("createdAt","desc")
-   );
-   const snapshot=await getDocs(videosQuery);
+   ));
+
    feed.innerHTML="";
 
    if(snapshot.empty){
@@ -395,6 +473,7 @@ async function loadVideos(user){
 
    snapshot.forEach(videoDoc=>{
      const video=videoDoc.data();
+
      if(typeof video.videoUrl==="string"&&
         video.videoUrl.startsWith("https://res.cloudinary.com/")){
        feed.appendChild(createVideoCard(video,videoDoc.id,user));
