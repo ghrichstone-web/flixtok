@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,7 +53,7 @@ h3 { padding: 15px; }
   border-radius: 10px;
 }
 
-.user-info { min-width: 0; }
+.user-info { min-width: 0; flex: 1; }
 
 .user-info h4 {
   margin: 0 0 6px;
@@ -67,17 +66,26 @@ h3 { padding: 15px; }
   font-size: 13px;
 }
 
-.follow-btn {
+.actions {
+  display: flex;
+  gap: 7px;
   flex-shrink: 0;
-  border: none;
-  border-radius: 7px;
-  padding: 10px 14px;
-  background: #ff3158;
-  color: white;
-  font-weight: bold;
 }
 
+.follow-btn,
+.message-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 12px;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.follow-btn { background: #ff3158; }
 .follow-btn.following { background: #333; }
+
+.message-btn { background: #333; }
 
 .follow-btn:disabled { opacity: 0.6; }
 
@@ -158,7 +166,7 @@ nav a {
   <a href="feed.html">Home</a>
   <a href="discover.html">Discover</a>
   <a href="upload.html">Upload</a>
-  <a href="inbox.html">Inbox</a>
+  <a href="messages.html">Messages</a>
   <a href="profile.html">Profile</a>
 </nav>
 
@@ -187,7 +195,7 @@ let currentUser = null;
 let allUsers = [];
 let following = new Set();
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, async user => {
   if (!user) {
     window.location.replace("login.html");
     return;
@@ -236,9 +244,7 @@ function displayUsers(searchText) {
     const name = (user.fullName || "").toLowerCase();
     const username = (user.username || "").toLowerCase();
 
-    return !term ||
-      name.includes(term) ||
-      username.includes(term);
+    return !term || name.includes(term) || username.includes(term);
   });
 
   if (matches.length === 0) {
@@ -269,13 +275,14 @@ function displayUsers(searchText) {
 
     info.append(name, username);
 
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
     const button = document.createElement("button");
     button.className = "follow-btn";
     button.textContent = isFollowing ? "Following" : "Follow";
 
-    if (isFollowing) {
-      button.classList.add("following");
-    }
+    if (isFollowing) button.classList.add("following");
 
     button.addEventListener("click", async () => {
       button.disabled = true;
@@ -285,20 +292,12 @@ function displayUsers(searchText) {
 
       try {
         if (following.has(user.id)) {
-
           await deleteDoc(followRef);
           following.delete(user.id);
-
         } else {
-
           const batch = writeBatch(db);
 
-          const notificationRef = doc(
-            collection(db, "notifications")
-          );
-
-          const actorName =
-            currentUser.displayName || "A FlixTOK user";
+          const notificationRef = doc(collection(db, "notifications"));
 
           batch.set(followRef, {
             followerId: currentUser.uid,
@@ -309,7 +308,7 @@ function displayUsers(searchText) {
           batch.set(notificationRef, {
             recipientId: user.id,
             actorId: currentUser.uid,
-            actorName: actorName,
+            actorName: currentUser.displayName || "A FlixTOK user",
             type: "follow",
             message: "started following you",
             createdAt: serverTimestamp(),
@@ -317,21 +316,28 @@ function displayUsers(searchText) {
           });
 
           await batch.commit();
-
           following.add(user.id);
         }
 
         displayUsers(searchInput.value);
 
       } catch (error) {
-        message.textContent =
-          "Follow action failed: " + error.message;
-
+        message.textContent = "Follow action failed: " + error.message;
         button.disabled = false;
       }
     });
 
-    card.append(info, button);
+    const messageButton = document.createElement("button");
+    messageButton.className = "message-btn";
+    messageButton.textContent = "Message";
+
+    messageButton.addEventListener("click", () => {
+      window.location.href =
+        "chat.html?user=" + encodeURIComponent(user.id);
+    });
+
+    actions.append(button, messageButton);
+    card.append(info, actions);
     results.appendChild(card);
   });
 }
