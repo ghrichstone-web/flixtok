@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlixTOK Messages</title>
+<script type="module" src="./auth-guard.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:white;font-family:Arial,sans-serif;padding-bottom:75px}
+header{padding:18px;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between}
+header h2{font-size:22px}
+main{padding:15px}
+.conversation{display:flex;align-items:center;gap:13px;padding:16px 5px;border-bottom:1px solid #292929;text-decoration:none;color:white}
+.avatar{width:48px;height:48px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
+.details{flex:1;min-width:0}
+.details h3{font-size:16px;margin-bottom:6px}
+.details p{font-size:13px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{text-align:center;color:#aaa;margin-top:35px}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#111;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:15px 3px}
+nav a{color:#aaa;text-decoration:none;font-size:12px}
+nav a.active{color:white}
+</style>
+</head>
+
+<body style="visibility:hidden">
+<header>
+<h2>Messages</h2>
+</header>
+
+<main>
+<div id="conversations"></div>
+<p id="status">Loading messages...</p>
+</main>
+
+<nav>
+<a href="feed.html">Home</a>
+<a href="discover.html">Discover</a>
+<a href="upload.html">Upload</a>
+<a href="messages.html" class="active">Messages</a>
+<a href="profile.html">Profile</a>
+</nav>
+
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+collection,
+query,
+where,
+onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const results = document.getElementById("conversations");
+const status = document.getElementById("status");
+
+auth.onAuthStateChanged(user => {
+if (!user) return;
+
+const q = query(
+collection(db, "conversations"),
+where("participants", "array-contains", user.uid)
+);
+
+onSnapshot(q, snapshot => {
+results.innerHTML = "";
+
+if (snapshot.empty) {
+status.textContent = "No messages yet. Visit Discover and tap Message on a creator's profile.";
+return;
+}
+
+status.textContent = "";
+
+const conversations = snapshot.docs.sort((a,b) => {
+const first = a.data().updatedAt?.toMillis?.() || 0;
+const second = b.data().updatedAt?.toMillis?.() || 0;
+return second - first;
+});
+
+conversations.forEach(docSnap => {
+const data = docSnap.data();
+const otherUser = data.participants.find(id => id !== user.uid);
+const name = data.names?.[otherUser] || "FlixTOK user";
+
+const link = document.createElement("a");
+link.className = "conversation";
+link.href = "chat.html?user=" + encodeURIComponent(otherUser);
+
+const avatar = document.createElement("div");
+avatar.className = "avatar";
+avatar.textContent = name.charAt(0).toUpperCase();
+
+const details = document.createElement("div");
+details.className = "details";
+
+const title = document.createElement("h3");
+title.textContent = name;
+
+const message = document.createElement("p");
+message.textContent = data.lastMessage || "Start a conversation";
+
+details.append(title,message);
+link.append(avatar,details);
+results.appendChild(link);
+});
+}, error => {
+status.textContent = "Unable to load messages: " + error.message;
+});
+});
+</script>
+</body>
+</html>
