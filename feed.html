@@ -1,11 +1,12 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlixTOK - For You</title>
+<title>FlixTOK - Home</title>
+
+<script type="module" src="./auth-guard.js"></script>
 
 <style>
 * {
@@ -18,77 +19,64 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: black;
-  color: white;
+  background: #000;
+  color: #fff;
   font-family: Arial, sans-serif;
 }
 
-body {
-  visibility: hidden;
-}
-
-header {
+#feed {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 65px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  background: linear-gradient(#0009, transparent);
-}
-
-.logo {
-  color: #ff3158;
-  font-size: 25px;
-  font-weight: bold;
-}
-
-.feed-tabs {
-  position: absolute;
-  right: 0;
-  left: 0;
-  top: 65px;
-  display: flex;
-  justify-content: center;
-  gap: 25px;
-  z-index: 10;
-  font-size: 15px;
-}
-
-.feed-tabs span {
-  padding-bottom: 7px;
-  color: #ccc;
-}
-
-.feed-tabs .active {
-  color: white;
-  font-weight: bold;
-  border-bottom: 2px solid white;
-}
-
-.feed {
-  width: 100%;
-  height: 100%;
+  inset: 0;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
 }
 
-.feed::-webkit-scrollbar {
+#feed::-webkit-scrollbar {
   display: none;
+}
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: linear-gradient(#0009, transparent);
+}
+
+.logo {
+  position: absolute;
+  left: 15px;
+  font-size: 21px;
+  font-weight: 900;
+  color: #ff3158;
+}
+
+.tab {
+  font-size: 15px;
+  font-weight: bold;
+  opacity: .65;
+}
+
+.tab.active {
+  opacity: 1;
+  border-bottom: 3px solid #ff3158;
+  padding-bottom: 8px;
 }
 
 .video-card {
   position: relative;
-  width: 100%;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
-  background: #181818;
+  width: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+  background: #111;
   overflow: hidden;
 }
 
@@ -96,315 +84,318 @@ header {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
-}
-
-.video-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    transparent 45%,
-    #0002 60%,
-    #000b 100%
-  );
-  pointer-events: none;
+  background: #111;
 }
 
 .video-info {
   position: absolute;
-  left: 15px;
-  bottom: 105px;
-  width: 72%;
-  z-index: 2;
-  text-shadow: 1px 1px 4px black;
+  bottom: 85px;
+  left: 14px;
+  right: 85px;
+  z-index: 3;
+  text-shadow: 0 1px 4px #000;
 }
 
-.video-info h3 {
-  font-size: 17px;
-  margin-bottom: 10px;
+.creator {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 9px;
 }
 
-.video-info p {
+.caption {
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sound {
+  font-size: 13px;
 }
 
 .actions {
   position: absolute;
-  right: 13px;
-  bottom: 115px;
+  right: 12px;
+  bottom: 105px;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 23px;
-  z-index: 3;
+  gap: 19px;
 }
 
 .action {
+  background: none;
   border: none;
-  background: transparent;
   color: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  font-size: 27px;
+  font-size: 28px;
   cursor: pointer;
-  text-shadow: 1px 1px 4px black;
-}
-
-.action small {
-  font-size: 11px;
+  text-shadow: 0 1px 4px #000;
 }
 
 .action.liked {
   color: #ff3158;
 }
 
-.creator-avatar {
-  width: 43px;
-  height: 43px;
-  border: 2px solid white;
-  border-radius: 50%;
-  background: #ff3158;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  font-size: 19px;
+.action-label {
+  font-size: 11px;
+  text-align: center;
+  margin-top: 2px;
 }
 
-nav {
+.action-wrap {
+  text-align: center;
+}
+
+.bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
-  width: 100%;
-  height: 65px;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  background: #080808;
-  border-top: 1px solid #292929;
+  right: 0;
   z-index: 20;
+  height: 65px;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #080808;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  border-top: 1px solid #222;
 }
 
-nav a {
+.bottom-nav a {
   color: #aaa;
   text-decoration: none;
   font-size: 11px;
   text-align: center;
 }
 
-nav a.active {
+.bottom-nav a.active {
   color: white;
-  font-weight: bold;
 }
 
-nav span {
+.bottom-nav span {
   display: block;
-  font-size: 21px;
+  font-size: 23px;
   margin-bottom: 3px;
 }
 
-#notice {
+#status {
   position: fixed;
-  top: 125px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
-  background: #222;
-  color: white;
-  padding: 10px 16px;
-  border-radius: 20px;
-  display: none;
-  font-size: 13px;
+  inset: 70px 20px 80px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #ddd;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+@media (min-width: 600px) {
+  .video-card {
+    max-width: 480px;
+    margin: auto;
+  }
 }
 </style>
-
-<script type="module" src="./auth-guard.js"></script>
 </head>
 
-<body>
+<body style="visibility:hidden">
 
-<header>
+<header class="topbar">
   <div class="logo">FlixTOK</div>
-
-  <div class="feed-tabs">
-    <span>Following</span>
-    <span class="active">For You</span>
-  </div>
+  <div class="tab">Following</div>
+  <div class="tab active">For You</div>
 </header>
 
-<div id="notice"></div>
+<main id="feed"></main>
+<div id="status">Loading videos...</div>
 
-<main class="feed" id="feed">
-
-  <section class="video-card">
-
-    <video
-      class="feed-video"
-      loop
-      muted
-      playsinline
-      autoplay
-      preload="metadata"
-      src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">
-    </video>
-
-    <div class="video-overlay"></div>
-
-    <div class="video-info">
-      <h3>@flix_creator</h3>
-      <p>Welcome to FlixTOK! 🎬</p>
-      <p>Discover amazing videos.</p>
-    </div>
-
-    <div class="actions">
-
-      <div class="creator-avatar">F</div>
-
-      <button class="action like-button">
-        ❤️
-        <small class="like-count">0</small>
-      </button>
-
-      <button class="action comment-button">
-        💬
-        <small>Comments</small>
-      </button>
-
-      <button class="action share-button">
-        ↗️
-        <small>Share</small>
-      </button>
-
-    </div>
-
-  </section>
-
-</main>
-
-<nav>
+<nav class="bottom-nav">
   <a href="feed.html" class="active">
     <span>⌂</span>Home
   </a>
-
   <a href="discover.html">
-    <span>🔍</span>Discover
+    <span>⌕</span>Discover
   </a>
-
   <a href="upload.html">
     <span>＋</span>Upload
   </a>
-
   <a href="inbox.html">
     <span>✉</span>Inbox
   </a>
-
   <a href="profile.html">
-    <span>👤</span>Profile
+    <span>♙</span>Profile
   </a>
 </nav>
 
 <script type="module">
+import { auth, db } from "./firebase.js";
 
-const notice = document.getElementById("notice");
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-function showNotice(text) {
-  notice.textContent = text;
-  notice.style.display = "block";
+import {
+  collection,
+  getDocs,
+  query,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-  setTimeout(() => {
-    notice.style.display = "none";
-  }, 2000);
+const feed = document.getElementById("feed");
+const status = document.getElementById("status");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-// Like buttons
-document.querySelectorAll(".like-button").forEach(button => {
+function createVideoCard(video) {
+  const card = document.createElement("section");
+  card.className = "video-card";
 
-  button.addEventListener("click", () => {
+  const creator = escapeHTML(video.uploaderName || "FlixTOK creator");
+  const caption = escapeHTML(video.caption || "");
 
-    button.classList.toggle("liked");
+  card.innerHTML = `
+    <video
+      src="${escapeHTML(video.videoUrl)}"
+      loop
+      muted
+      playsinline
+      preload="metadata">
+    </video>
 
-    const count = button.querySelector(".like-count");
+    <div class="video-info">
+      <div class="creator">@${creator}</div>
+      <div class="caption">${caption}</div>
+      <div class="sound">♫ Original sound</div>
+    </div>
 
-    let number = Number(count.textContent);
+    <div class="actions">
+      <div class="action-wrap">
+        <button class="action like">♥</button>
+        <div class="action-label">Like</div>
+      </div>
 
-    if (button.classList.contains("liked")) {
-      number++;
-    } else {
-      number--;
-    }
+      <div class="action-wrap">
+        <button class="action comment">●</button>
+        <div class="action-label">Comment</div>
+      </div>
 
-    count.textContent = number;
+      <div class="action-wrap">
+        <button class="action share">➦</button>
+        <div class="action-label">Share</div>
+      </div>
+    </div>
+  `;
+
+  const videoElement = card.querySelector("video");
+
+  card.querySelector(".like").addEventListener("click", event => {
+    event.currentTarget.classList.toggle("liked");
   });
 
-});
-
-// Comment buttons
-document.querySelectorAll(".comment-button").forEach(button => {
-  button.addEventListener("click", () => {
-    showNotice("Comments feature coming next!");
+  card.querySelector(".comment").addEventListener("click", () => {
+    alert("Comments are coming soon to FlixTOK!");
   });
-});
 
-// Share buttons
-document.querySelectorAll(".share-button").forEach(button => {
-
-  button.addEventListener("click", async () => {
+  card.querySelector(".share").addEventListener("click", async () => {
+    const shareData = {
+      title: "FlixTOK video",
+      text: caption,
+      url: video.videoUrl
+    };
 
     try {
       if (navigator.share) {
-        await navigator.share({
-          title: "FlixTOK",
-          text: "Watch videos on FlixTOK!",
-          url: window.location.href
-        });
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(window.location.href);
-        showNotice("Link copied!");
+        await navigator.share(shareData);
       } else {
-        showNotice("Sharing is unavailable on this browser.");
+        await navigator.clipboard.writeText(video.videoUrl);
+        alert("Video link copied!");
       }
     } catch (error) {
       if (error.name !== "AbortError") {
-        showNotice("Could not share this link.");
+        alert("Unable to share this video.");
       }
     }
-
   });
 
-});
+  return card;
+}
 
-// Automatically play the visible video and pause others
-const videos = document.querySelectorAll(".feed-video");
+async function loadVideos() {
+  status.textContent = "Loading videos...";
 
-const observer = new IntersectionObserver(entries => {
+  try {
+    const videosQuery = query(
+      collection(db, "videos"),
+      orderBy("createdAt", "desc")
+    );
 
-  entries.forEach(entry => {
+    const snapshot = await getDocs(videosQuery);
 
-    const video = entry.target;
+    feed.innerHTML = "";
 
-    if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-      videos.forEach(otherVideo => {
-        if (otherVideo !== video) {
-          otherVideo.pause();
-        }
-      });
-
-      video.play().catch(() => {});
-    } else {
-      video.pause();
+    if (snapshot.empty) {
+      status.textContent = "No videos yet. Be the first to upload a video to FlixTOK!";
+      return;
     }
 
-  });
+    snapshot.forEach(documentSnapshot => {
+      const video = documentSnapshot.data();
 
-}, {
-  threshold: [0.6]
+      if (
+        typeof video.videoUrl === "string" &&
+        video.videoUrl.startsWith("https://res.cloudinary.com/")
+      ) {
+        feed.appendChild(createVideoCard(video));
+      }
+    });
+
+    if (!feed.children.length) {
+      status.textContent = "No playable videos found yet.";
+      return;
+    }
+
+    status.textContent = "";
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target.querySelector("video");
+
+        if (!video) return;
+
+        if (entry.isIntersecting) {
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
+    }, { threshold: 0.65 });
+
+    document.querySelectorAll(".video-card").forEach(card => {
+      observer.observe(card);
+    });
+
+  } catch (error) {
+    console.error("Feed error:", error);
+    status.textContent = "Could not load videos. Please refresh and try again.";
+  }
+}
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    loadVideos();
+  }
 });
-
-videos.forEach(video => observer.observe(video));
-
 </script>
 
 </body>
