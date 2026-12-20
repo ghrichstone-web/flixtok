@@ -32,6 +32,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
 .action:disabled{opacity:.6}
 .action-label{font-size:11px;text-align:center;margin-top:2px}
 .action-wrap{text-align:center}
+.sound-toggle{font-size:25px;width:42px;height:42px;border:0;border-radius:50%;background:#0008;color:white;cursor:pointer}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;height:65px;padding-bottom:env(safe-area-inset-bottom);background:#080808;display:flex;align-items:center;justify-content:space-around;border-top:1px solid #222}
 .bottom-nav a{color:#aaa;text-decoration:none;font-size:11px;text-align:center}
 .bottom-nav a.active{color:white}
@@ -100,19 +101,19 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
 <script type="module">
 import {auth,db} from "./firebase.js";
 
-import {onAuthStateChanged} from
-"https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
- collection,getDocs,query,orderBy,doc,getDoc,setDoc,deleteDoc,
- getCountFromServer,addDoc,serverTimestamp,writeBatch
+collection,getDocs,query,orderBy,doc,getDoc,setDoc,deleteDoc,
+getCountFromServer,addDoc,serverTimestamp,writeBatch
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const feed=document.getElementById("feed");
 const status=document.getElementById("status");
 const overlay=document.getElementById("commentsOverlay");
 const commentsList=document.getElementById("commentsList");
-const commentsTitle=document.getElementById("commentsTitle");
 const commentForm=document.getElementById("commentForm");
 const commentInput=document.getElementById("commentInput");
 const commentSubmit=document.getElementById("commentSubmit");
@@ -121,7 +122,7 @@ let currentUser=null;
 let activeVideoId=null;
 let activeCommentCount=null;
 let following=new Set();
-let followReady=false;
+let soundEnabled=false;
 
 function formatDate(timestamp){
  if(!timestamp)return "Just now";
@@ -129,7 +130,46 @@ function formatDate(timestamp){
  return date.toLocaleString();
 }
 
-/* Load the signed-in user's following list */
+/* SOUND CONTROL */
+function updateSoundButtons(){
+ document.querySelectorAll(".video-card").forEach(card=>{
+   const video=card.querySelector("video");
+   const button=card.querySelector(".sound-toggle");
+   const label=card.querySelector(".sound");
+
+   if(video)video.muted=!soundEnabled;
+
+   if(button){
+     button.textContent=soundEnabled?"🔊":"🔇";
+     button.setAttribute("aria-label",
+       soundEnabled?"Mute video":"Turn sound on");
+   }
+
+   if(label){
+     label.textContent=soundEnabled?
+       "♫ Original sound · On":
+       "♫ Original sound · Off";
+   }
+ }
+
+ );
+}
+
+async function toggleSound(video){
+ soundEnabled=!soundEnabled;
+ updateSoundButtons();
+
+ if(soundEnabled){
+   video.muted=false;
+   try{
+     await video.play();
+   }catch(error){
+     console.log("Tap play again to hear this video:",error);
+   }
+ }
+}
+
+/* Load following list */
 async function loadFollowing(){
  const snapshot=await getDocs(collection(db,"follows"));
  following.clear();
@@ -140,16 +180,14 @@ async function loadFollowing(){
      following.add(data.followingId);
    }
  });
- followReady=true;
 }
 
-/* Follow or unfollow a creator */
+/* Follow or unfollow */
 async function toggleFollow(creatorId,creatorName,button){
  if(!creatorId||creatorId===currentUser.uid)return;
  if(button.disabled)return;
 
  button.disabled=true;
-
  const followId=currentUser.uid+"_"+creatorId;
  const followRef=doc(db,"follows",followId);
 
@@ -196,6 +234,7 @@ function updateFollowButton(button,creatorId){
  button.classList.toggle("following",isFollowing);
 }
 
+/* Create video card */
 function createVideoCard(video,videoId,user){
  const card=document.createElement("section");
  card.className="video-card";
@@ -205,16 +244,20 @@ function createVideoCard(video,videoId,user){
  const creatorId=video.uploaderId||"";
 
  card.innerHTML=`
- <video src="${video.videoUrl}" loop muted playsinline preload="metadata"></video>
+ <video loop muted playsinline webkit-playsinline preload="metadata"></video>
  <div class="video-info">
    <div class="creator-line">
      <div class="creator"></div>
      <button class="follow-btn" type="button">Follow</button>
    </div>
    <div class="caption"></div>
-   <div class="sound">♫ Original sound</div>
+   <div class="sound">♫ Original sound · Off</div>
  </div>
  <div class="actions">
+   <div class="action-wrap">
+     <button class="sound-toggle" type="button" aria-label="Turn sound on">🔇</button>
+     <div class="action-label">Sound</div>
+   </div>
    <div class="action-wrap">
      <button class="action like">♥</button>
      <div class="action-label like-count">0</div>
@@ -229,8 +272,17 @@ function createVideoCard(video,videoId,user){
    </div>
  </div>`;
 
+ const videoElement=card.querySelector("video");
+ videoElement.src=video.videoUrl;
+
  card.querySelector(".creator").textContent="@"+creator;
  card.querySelector(".caption").textContent=caption;
+
+ const soundButton=card.querySelector(".sound-toggle");
+
+ soundButton.addEventListener("click",()=>{
+   toggleSound(videoElement);
+ });
 
  const followButton=card.querySelector(".follow-btn");
 
@@ -321,9 +373,11 @@ function createVideoCard(video,videoId,user){
 
  loadLikeStatus();
  loadCommentCount();
+
  return card;
 }
 
+/* Comments */
 async function openComments(videoId,countElement){
  activeVideoId=videoId;
  activeCommentCount=countElement;
@@ -334,6 +388,7 @@ async function openComments(videoId,countElement){
 
 async function loadComments(){
  commentsList.innerHTML='<div id="commentStatus">Loading comments...</div>';
+
  try{
    const snapshot=await getDocs(query(
      collection(db,"videos",activeVideoId,"comments"),
@@ -374,9 +429,11 @@ async function loadComments(){
        const remove=document.createElement("button");
        remove.className="delete-comment";
        remove.textContent="Delete";
+
        remove.addEventListener("click",async()=>{
          if(!confirm("Delete this comment?"))return;
          remove.disabled=true;
+
          try{
            await deleteDoc(doc(
              db,"videos",activeVideoId,"comments",commentDoc.id
@@ -388,11 +445,13 @@ async function loadComments(){
            remove.disabled=false;
          }
        });
+
        item.appendChild(remove);
      }
 
      commentsList.appendChild(item);
    });
+
  }catch(error){
    console.error("Comments error:",error);
    commentsList.innerHTML='<div id="commentStatus">Could not load comments.</div>';
@@ -401,12 +460,15 @@ async function loadComments(){
 
 async function refreshCommentCount(){
  if(!activeVideoId||!activeCommentCount)return;
+
  try{
    const result=await getCountFromServer(
      collection(db,"videos",activeVideoId,"comments")
    );
    activeCommentCount.textContent=result.data().count;
- }catch(error){console.error(error);}
+ }catch(error){
+   console.error(error);
+ }
 }
 
 commentForm.addEventListener("submit",async event=>{
@@ -429,9 +491,11 @@ commentForm.addEventListener("submit",async event=>{
        createdAt:serverTimestamp()
      }
    );
+
    commentInput.value="";
    await loadComments();
    await refreshCommentCount();
+
  }catch(error){
    console.error(error);
    alert("Could not post your comment.");
@@ -455,8 +519,10 @@ overlay.addEventListener("click",event=>{
  }
 });
 
+/* Load videos */
 async function loadVideos(user){
  status.textContent="Loading videos...";
+
  try{
    await loadFollowing();
 
@@ -491,8 +557,15 @@ async function loadVideos(user){
      entries.forEach(entry=>{
        const video=entry.target.querySelector("video");
        if(!video)return;
-       if(entry.isIntersecting)video.play().catch(()=>{});
-       else video.pause();
+
+       if(entry.isIntersecting){
+         video.muted=!soundEnabled;
+         video.play().catch(()=>{
+           console.log("Video playback needs user interaction.");
+         });
+       }else{
+         video.pause();
+       }
      });
    },{threshold:0.65});
 
