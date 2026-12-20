@@ -42,32 +42,50 @@ header h2{font-size:18px}
 import {auth,db} from "./firebase.js";
 
 import {
-doc,getDoc,setDoc,
+doc,getDoc,setDoc,updateDoc,
 collection,addDoc,
 query,orderBy,onSnapshot,
-serverTimestamp
+serverTimestamp,increment
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const params = new URLSearchParams(location.search);
-const otherUserId = params.get("user");
+const params=new URLSearchParams(location.search);
+const otherUserId=params.get("user");
 
-const messagesBox = document.getElementById("messages");
-const status = document.getElementById("status");
-const input = document.getElementById("messageInput");
-const form = document.getElementById("composer");
-const chatName = document.getElementById("chatName");
+const messagesBox=document.getElementById("messages");
+const status=document.getElementById("status");
+const input=document.getElementById("messageInput");
+const form=document.getElementById("composer");
+const chatName=document.getElementById("chatName");
+const sendButton=document.getElementById("send");
 
-let currentUser = null;
-let conversationId = null;
-let sending = false;
+let currentUser=null;
+let conversationId=null;
+let sending=false;
+let opening=false;
 
 function showError(error){
-status.textContent = error.message || "Something went wrong.";
+status.textContent=error.message || "Something went wrong.";
+}
+
+async function clearUnread(){
+if(!conversationId || !currentUser)return;
+
+try{
+await updateDoc(
+doc(db,"conversations",conversationId),
+{
+["unreadCounts."+currentUser.uid]:0
+}
+);
+}catch(error){
+showError(error);
+}
 }
 
 auth.onAuthStateChanged(async user=>{
-if(!user)return;
+if(!user || opening)return;
 
+opening=true;
 currentUser=user;
 
 if(!otherUserId || otherUserId===user.uid){
@@ -101,29 +119,51 @@ await setDoc(conversationRef,{
 participants:[user.uid,otherUserId].sort(),
 names,
 lastMessage:"",
+unreadCounts:{
+[user.uid]:0,
+[otherUserId]:0
+},
 createdAt:serverTimestamp(),
 updatedAt:serverTimestamp()
 });
+}else if(!conversationSnap.data().unreadCounts){
+await updateDoc(conversationRef,{
+unreadCounts:{
+[user.uid]:0,
+[otherUserId]:0
 }
+});
+}
+
+await clearUnread();
 
 const q=query(
 collection(db,"conversations",conversationId,"messages"),
 orderBy("createdAt","asc")
 );
 
-onSnapshot(q,snapshot=>{
+onSnapshot(q,async snapshot=>{
 messagesBox.innerHTML="";
 
 snapshot.forEach(messageDoc=>{
 const data=messageDoc.data();
 const bubble=document.createElement("div");
-bubble.className="message"+(data.senderId===user.uid?" mine":"");
+
+bubble.className="message"+
+(data.senderId===user.uid?" mine":"");
+
 bubble.textContent=data.text;
 messagesBox.appendChild(bubble);
 });
 
 messagesBox.scrollTop=messagesBox.scrollHeight;
-status.textContent=snapshot.empty?"Say hello and start the conversation.":"";
+
+status.textContent=snapshot.empty
+?"Say hello and start the conversation.":"";
+
+// Clear unread messages when this chat is open.
+await clearUnread();
+
 },showError);
 
 }catch(error){
@@ -139,7 +179,7 @@ const text=input.value.trim();
 if(!text || !currentUser || !conversationId || sending)return;
 
 sending=true;
-document.getElementById("send").disabled=true;
+sendButton.disabled=true;
 
 try{
 const conversationRef=doc(db,"conversations",conversationId);
@@ -153,17 +193,19 @@ createdAt:serverTimestamp()
 }
 );
 
-await setDoc(conversationRef,{
+await updateDoc(conversationRef,{
 lastMessage:text,
-updatedAt:serverTimestamp()
-},{merge:true});
+updatedAt:serverTimestamp(),
+["unreadCounts."+otherUserId]:increment(1)
+});
 
 input.value="";
+
 }catch(error){
 showError(error);
 }finally{
 sending=false;
-document.getElementById("send").disabled=false;
+sendButton.disabled=false;
 }
 });
 </script>
