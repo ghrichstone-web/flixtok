@@ -1,10 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlixTOK Feed</title>
+<title>FlixTOK - For You</title>
 
 <style>
 * {
@@ -13,122 +14,398 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   background: black;
   color: white;
   font-family: Arial, sans-serif;
 }
 
+body {
+  visibility: hidden;
+}
+
 header {
   position: fixed;
   top: 0;
+  left: 0;
   width: 100%;
-  padding: 18px;
-  text-align: center;
-  background: #111;
-  color: #ff3158;
-  font-size: 25px;
-  font-weight: bold;
-  z-index: 10;
-}
-
-.video {
-  height: 100vh;
-  width: 100%;
+  height: 65px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #252525;
-  position: relative;
-  border-bottom: 2px solid #333;
+  z-index: 10;
+  background: linear-gradient(#0009, transparent);
 }
 
-.video video {
+.logo {
+  color: #ff3158;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.feed-tabs {
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: 65px;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  z-index: 10;
+  font-size: 15px;
+}
+
+.feed-tabs span {
+  padding-bottom: 7px;
+  color: #ccc;
+}
+
+.feed-tabs .active {
+  color: white;
+  font-weight: bold;
+  border-bottom: 2px solid white;
+}
+
+.feed {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.feed::-webkit-scrollbar {
+  display: none;
+}
+
+.video-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: #181818;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+}
+
+.video-card video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.info {
+.video-overlay {
   position: absolute;
-  bottom: 100px;
+  inset: 0;
+  background: linear-gradient(
+    transparent 45%,
+    #0002 60%,
+    #000b 100%
+  );
+  pointer-events: none;
+}
+
+.video-info {
+  position: absolute;
   left: 15px;
+  bottom: 105px;
+  width: 72%;
+  z-index: 2;
   text-shadow: 1px 1px 4px black;
+}
+
+.video-info h3 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.video-info p {
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .actions {
   position: absolute;
-  right: 15px;
-  bottom: 120px;
-  display: grid;
-  gap: 25px;
-  text-align: center;
-  font-size: 22px;
+  right: 13px;
+  bottom: 115px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 23px;
+  z-index: 3;
 }
 
-.actions button {
+.action {
+  border: none;
   background: transparent;
   color: white;
-  border: none;
-  font-size: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 27px;
+  cursor: pointer;
+  text-shadow: 1px 1px 4px black;
+}
+
+.action small {
+  font-size: 11px;
+}
+
+.action.liked {
+  color: #ff3158;
+}
+
+.creator-avatar {
+  width: 43px;
+  height: 43px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #ff3158;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 19px;
 }
 
 nav {
   position: fixed;
   bottom: 0;
+  left: 0;
   width: 100%;
+  height: 65px;
   display: flex;
   justify-content: space-around;
-  background: #111;
-  padding: 16px 5px;
-  z-index: 10;
+  align-items: center;
+  background: #080808;
+  border-top: 1px solid #292929;
+  z-index: 20;
 }
 
 nav a {
-  color: white;
+  color: #aaa;
   text-decoration: none;
-  font-size: 12px;
+  font-size: 11px;
+  text-align: center;
 }
-</style>
-</head>
 
-<body>
+nav a.active {
+  color: white;
+  font-weight: bold;
+}
 
-<header>FlixTOK</header>
+nav span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 3px;
+}
 
-<section class="video">
-
-<video controls loop playsinline
-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">
-</video>
-
-<div class="info">
-<h3>@flix_creator</h3>
-<p>Welcome to FlixTOK! 🎬</p>
-</div>
-
-<div class="actions">
-<button onclick="alert('Like!')">❤️</button>
-<button onclick="alert('Comments coming soon!')">💬</button>
-<button onclick="alert('Share coming soon!')">↗️</button>
-</div>
-
-</section>
-
-<nav>
-<a href="feed.html">Home</a>
-<a href="discover.html">Discover</a>
-<a href="upload.html">Upload</a>
-<a href="inbox.html">Inbox</a>
-<a href="profile.html">Profile</a>
-</nav>
-
-</body>
-  <style>
-body {
-  visibility: hidden;
+#notice {
+  position: fixed;
+  top: 125px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: #222;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 20px;
+  display: none;
+  font-size: 13px;
 }
 </style>
 
 <script type="module" src="./auth-guard.js"></script>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">FlixTOK</div>
+
+  <div class="feed-tabs">
+    <span>Following</span>
+    <span class="active">For You</span>
+  </div>
+</header>
+
+<div id="notice"></div>
+
+<main class="feed" id="feed">
+
+  <section class="video-card">
+
+    <video
+      class="feed-video"
+      loop
+      muted
+      playsinline
+      autoplay
+      preload="metadata"
+      src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4">
+    </video>
+
+    <div class="video-overlay"></div>
+
+    <div class="video-info">
+      <h3>@flix_creator</h3>
+      <p>Welcome to FlixTOK! 🎬</p>
+      <p>Discover amazing videos.</p>
+    </div>
+
+    <div class="actions">
+
+      <div class="creator-avatar">F</div>
+
+      <button class="action like-button">
+        ❤️
+        <small class="like-count">0</small>
+      </button>
+
+      <button class="action comment-button">
+        💬
+        <small>Comments</small>
+      </button>
+
+      <button class="action share-button">
+        ↗️
+        <small>Share</small>
+      </button>
+
+    </div>
+
+  </section>
+
+</main>
+
+<nav>
+  <a href="feed.html" class="active">
+    <span>⌂</span>Home
+  </a>
+
+  <a href="discover.html">
+    <span>🔍</span>Discover
+  </a>
+
+  <a href="upload.html">
+    <span>＋</span>Upload
+  </a>
+
+  <a href="inbox.html">
+    <span>✉</span>Inbox
+  </a>
+
+  <a href="profile.html">
+    <span>👤</span>Profile
+  </a>
+</nav>
+
+<script type="module">
+
+const notice = document.getElementById("notice");
+
+function showNotice(text) {
+  notice.textContent = text;
+  notice.style.display = "block";
+
+  setTimeout(() => {
+    notice.style.display = "none";
+  }, 2000);
+}
+
+// Like buttons
+document.querySelectorAll(".like-button").forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    button.classList.toggle("liked");
+
+    const count = button.querySelector(".like-count");
+
+    let number = Number(count.textContent);
+
+    if (button.classList.contains("liked")) {
+      number++;
+    } else {
+      number--;
+    }
+
+    count.textContent = number;
+  });
+
+});
+
+// Comment buttons
+document.querySelectorAll(".comment-button").forEach(button => {
+  button.addEventListener("click", () => {
+    showNotice("Comments feature coming next!");
+  });
+});
+
+// Share buttons
+document.querySelectorAll(".share-button").forEach(button => {
+
+  button.addEventListener("click", async () => {
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "FlixTOK",
+          text: "Watch videos on FlixTOK!",
+          url: window.location.href
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(window.location.href);
+        showNotice("Link copied!");
+      } else {
+        showNotice("Sharing is unavailable on this browser.");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        showNotice("Could not share this link.");
+      }
+    }
+
+  });
+
+});
+
+// Automatically play the visible video and pause others
+const videos = document.querySelectorAll(".feed-video");
+
+const observer = new IntersectionObserver(entries => {
+
+  entries.forEach(entry => {
+
+    const video = entry.target;
+
+    if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+      videos.forEach(otherVideo => {
+        if (otherVideo !== video) {
+          otherVideo.pause();
+        }
+      });
+
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+
+  });
+
+}, {
+  threshold: [0.6]
+});
+
+videos.forEach(video => observer.observe(video));
+
+</script>
+
+</body>
 </html>
