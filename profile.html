@@ -19,68 +19,130 @@ body {
   background: #080808;
   color: white;
   font-family: Arial, sans-serif;
-  padding-bottom: 85px;
-  min-height: 100vh;
+  padding-bottom: 80px;
   visibility: hidden;
 }
 
-header {
-  text-align: center;
-  padding: 20px;
-  font-size: 25px;
-  font-weight: bold;
-  color: #ff3158;
+button, input, textarea {
+  font-family: inherit;
 }
 
-.profile {
+button {
+  cursor: pointer;
+}
+
+header {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 17px;
+  border-bottom: 1px solid #222;
+}
+
+.logo {
+  color: #ff3158;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.header-actions {
+  display: flex;
+  gap: 20px;
+}
+
+.header-actions button {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 24px;
+}
+
+.profile-top {
   text-align: center;
-  padding: 15px;
+  padding: 20px 15px 12px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 105px;
+  height: 105px;
+  margin: 0 auto 12px;
 }
 
 .avatar {
-  width: 95px;
-  height: 95px;
+  width: 105px;
+  height: 105px;
   border-radius: 50%;
   background: #ff3158;
   display: grid;
   place-items: center;
-  font-size: 42px;
-  margin: 10px auto;
-  border: 3px solid white;
+  overflow: hidden;
+  font-size: 40px;
+  border: 2px solid #ff3158;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera {
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ff3158;
+  border: 3px solid #080808;
+  color: white;
+  font-size: 17px;
 }
 
 #profileName {
-  font-size: 22px;
-  margin-top: 12px;
+  font-size: 21px;
+  margin-bottom: 5px;
 }
 
 #username {
   color: #aaa;
-  margin-top: 7px;
+  font-size: 14px;
 }
 
-#email {
-  color: #888;
-  font-size: 13px;
-  margin-top: 7px;
+#bio {
+  max-width: 340px;
+  margin: 12px auto;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #eee;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .stats {
   display: flex;
   justify-content: center;
-  gap: 35px;
-  padding: 22px 10px;
+  gap: 30px;
+  padding: 17px 5px;
+}
+
+.stat {
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: white;
 }
 
 .stat strong {
   display: block;
   font-size: 19px;
-  text-align: center;
 }
 
 .stat span {
   display: block;
-  color: #aaa;
+  color: #999;
   font-size: 12px;
   margin-top: 5px;
 }
@@ -88,41 +150,57 @@ header {
 .actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  padding: 5px 15px 20px;
+  gap: 8px;
+  padding: 5px 12px 20px;
 }
 
-button {
-  background: #ff3158;
+.action-btn {
+  background: #252525;
   color: white;
   border: none;
   border-radius: 5px;
-  padding: 12px 22px;
+  padding: 11px 18px;
+  font-size: 13px;
   font-weight: bold;
-  cursor: pointer;
 }
 
-#logout {
-  background: #292929;
+.action-btn.primary {
+  background: #ff3158;
 }
 
-.section-title {
-  padding: 15px;
-  border-top: 1px solid #252525;
-  font-weight: bold;
+.tabs {
+  display: flex;
+  border-top: 1px solid #292929;
+  border-bottom: 1px solid #292929;
+}
+
+.tab {
+  flex: 1;
+  padding: 15px 5px;
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+
+.tab.active {
+  color: white;
+  border-bottom-color: #ff3158;
 }
 
 #videoGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
+  gap: 2px;
 }
 
 .video-card {
   position: relative;
   aspect-ratio: 3 / 4;
-  background: #181818;
+  background: #1b1b1b;
   overflow: hidden;
+  cursor: pointer;
 }
 
 .video-card video {
@@ -142,9 +220,137 @@ button {
 }
 
 #status {
-  text-align: center;
   color: #aaa;
-  padding: 25px;
+  text-align: center;
+  padding: 35px 15px;
+  font-size: 14px;
+}
+
+.menu {
+  display: none;
+  position: absolute;
+  right: 12px;
+  top: 53px;
+  width: 205px;
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 9px;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #333;
+  color: white;
+  background: transparent;
+  font-size: 14px;
+}
+
+.menu button:last-child {
+  border-bottom: none;
+}
+
+.menu button:active {
+  background: #333;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.8);
+  z-index: 30;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.modal-content {
+  background: #1c1c1c;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h2 {
+  margin-bottom: 20px;
+  font-size: 20px;
+}
+
+.modal-content label {
+  display: block;
+  color: #bbb;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  background: #080808;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: white;
+  padding: 12px;
+  outline: none;
+  font-size: 14px;
+}
+
+.modal-content textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  background: #333;
+}
+
+.modal-buttons .save {
+  background: #ff3158;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #333;
+}
+
+.setting-row p {
+  font-size: 14px;
+}
+
+.setting-row small {
+  color: #999;
+  display: block;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.setting-row input {
+  width: 22px;
+  height: 22px;
+  accent-color: #ff3158;
 }
 
 nav {
@@ -154,7 +360,7 @@ nav {
   width: 100%;
   display: flex;
   justify-content: space-around;
-  padding: 15px 3px;
+  padding: 13px 3px;
   background: #181818;
   border-top: 1px solid #333;
   z-index: 10;
@@ -163,54 +369,91 @@ nav {
 nav a {
   color: white;
   text-decoration: none;
-  font-size: 12px;
+  font-size: 11px;
   text-align: center;
+  line-height: 1.6;
+}
+
+nav a.current {
+  color: #ff3158;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none !important;
 }
 </style>
 </head>
 
 <body>
 
-<header>FlixTOK</header>
+<header>
+  <div class="logo">FlixTOK</div>
 
-<section class="profile">
+  <div class="header-actions">
+    <button id="shareTop" aria-label="Share profile">↗</button>
+    <button id="menuButton" aria-label="More options">⋯</button>
+  </div>
+</header>
 
-  <div class="avatar" id="avatar">👤</div>
+<div class="menu" id="profileMenu">
+  <button id="menuEdit">✏️ Edit profile</button>
+  <button id="menuShare">↗ Share profile</button>
+  <button id="menuSettings">⚙️ Settings and privacy</button>
+  <button id="menuLogout">🚪 Log out</button>
+</div>
+
+<section class="profile-top">
+
+  <div class="avatar-wrap">
+    <div class="avatar" id="avatar">👤</div>
+    <button class="camera" id="photoButton">+</button>
+    <input type="file" id="photoInput"
+      accept="image/jpeg,image/png,image/webp"
+      hidden>
+  </div>
 
   <h2 id="profileName">Loading profile...</h2>
-  <p id="username"></p>
-  <p id="email"></p>
+  <p id="username">@username</p>
+  <p id="bio"></p>
 
 </section>
 
 <section class="stats">
 
-  <div class="stat">
+  <button class="stat" id="postsStat">
     <strong id="postCount">0</strong>
     <span>Posts</span>
-  </div>
+  </button>
 
-  <div class="stat">
+  <button class="stat" id="followersStat">
     <strong id="followersCount">0</strong>
     <span>Followers</span>
-  </div>
+  </button>
 
-  <div class="stat">
+  <button class="stat" id="followingStat">
     <strong id="followingCount">0</strong>
     <span>Following</span>
-  </div>
+  </button>
 
 </section>
 
 <div class="actions">
-  <button id="editProfile">Edit Profile</button>
-  <button id="logout">Log out</button>
+  <button class="action-btn primary" id="editButton">
+    Edit profile
+  </button>
+
+  <button class="action-btn" id="shareButton">
+    Share profile
+  </button>
 </div>
 
-<div class="section-title">My Videos</div>
+<div class="tabs">
+  <button class="tab active" id="videosTab">▦ Videos</button>
+  <button class="tab" id="likedTab">♥ Liked</button>
+</div>
 
-<p id="status">Loading your videos...</p>
-
+<p id="status">Loading videos...</p>
 <div id="videoGrid"></div>
 
 <nav>
@@ -218,8 +461,68 @@ nav a {
   <a href="discover.html">🔍<br>Discover</a>
   <a href="upload.html">➕<br>Upload</a>
   <a href="inbox.html">💬<br>Inbox</a>
-  <a href="profile.html">👤<br>Profile</a>
+  <a href="profile.html" class="current">👤<br>Profile</a>
 </nav>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+
+    <h2>Edit profile</h2>
+
+    <label for="editName">Name</label>
+    <input id="editName" maxlength="50"
+      placeholder="Your name">
+
+    <label for="editUsername">Username</label>
+    <input id="editUsername" maxlength="30"
+      placeholder="Your username">
+
+    <label for="editBio">Bio</label>
+    <textarea id="editBio" maxlength="160"
+      placeholder="Tell people about yourself"></textarea>
+
+    <div class="modal-buttons">
+      <button id="cancelEdit">Cancel</button>
+      <button class="save" id="saveProfile">Save</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+
+    <h2>Settings and privacy</h2>
+
+    <div class="setting-row">
+      <div>
+        <p>Private account</p>
+        <small>
+          Prepare your account for private-profile controls.
+        </small>
+      </div>
+      <input type="checkbox" id="privateAccount">
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <p>Profile visibility</p>
+        <small>
+          Privacy enforcement requires matching changes
+          to your feed and Firestore access rules.
+        </small>
+      </div>
+    </div>
+
+    <div class="modal-buttons">
+      <button id="closeSettings">Close</button>
+      <button class="save" id="saveSettings">Save</button>
+    </div>
+
+  </div>
+</div>
 
 <script type="module">
 
@@ -227,6 +530,7 @@ import { auth, db } from "./firebase.js";
 
 import {
   onAuthStateChanged,
+  updateProfile,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
@@ -240,24 +544,42 @@ import {
   getDocs
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const profileName = document.getElementById("profileName");
-const username = document.getElementById("username");
-const email = document.getElementById("email");
-const avatar = document.getElementById("avatar");
-const videoGrid = document.getElementById("videoGrid");
-const status = document.getElementById("status");
+const CLOUD_NAME = "gqeg0rwd";
+const IMAGE_UPLOAD_PRESET = "flixtok_images";
+
+const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let profileOwnerId = null;
+let isOwnProfile = true;
+let profileData = {};
+let allVideos = [];
+let activeTab = "videos";
+
+const requestedUid =
+  new URLSearchParams(location.search).get("uid");
 
 onAuthStateChanged(auth, async user => {
 
   if (!user) {
-    window.location.replace("login.html");
+    location.replace("login.html");
     return;
   }
 
   currentUser = user;
+  profileOwnerId = requestedUid || user.uid;
+  isOwnProfile = profileOwnerId === user.uid;
+
   document.body.style.visibility = "visible";
+
+  if (!isOwnProfile) {
+    $("editButton").classList.add("hidden");
+    $("photoButton").classList.add("hidden");
+    $("menuEdit").classList.add("hidden");
+    $("menuLogout").classList.add("hidden");
+    $("privateAccount").disabled = true;
+    $("settingsModal").querySelector(".setting-row").classList.add("hidden");
+  }
 
   await loadProfile();
   await loadVideos();
@@ -269,107 +591,50 @@ async function loadProfile() {
 
   try {
 
-    const userRef = doc(db, "users", currentUser.uid);
-    const userSnap = await getDoc(userRef);
+    const collectionName = isOwnProfile
+      ? "users"
+      : "publicProfiles";
 
-    let data = {};
+    const snap = await getDoc(
+      doc(db, collectionName, profileOwnerId)
+    );
 
-    if (userSnap.exists()) {
-      data = userSnap.data();
-    }
+    profileData = snap.exists() ? snap.data() : {};
 
     const name =
-      data.fullName ||
-      currentUser.displayName ||
+      profileData.fullName ||
+      (isOwnProfile ? currentUser.displayName : "") ||
       "FlixTOK User";
 
     const userName =
-      data.username ||
-      currentUser.email?.split("@")[0] ||
-      "user";
+      profileData.username || "user";
 
-    profileName.textContent = name;
-    username.textContent = "@" + userName;
-    email.textContent = currentUser.email || "";
+    $("profileName").textContent = name;
+    $("username").textContent = "@" + userName;
+    $("bio").textContent = profileData.bio || "";
 
-    avatar.textContent =
-      name.trim().charAt(0).toUpperCase() || "👤";
-
-  } catch (error) {
-
-    profileName.textContent = "FlixTOK User";
-    email.textContent = currentUser.email || "";
-
-    console.error(error);
-
-  }
-
-}
-
-async function loadVideos() {
-
-  try {
-
-    const videosQuery = query(
-      collection(db, "videos"),
-      where("uploaderId", "==", currentUser.uid)
-    );
-
-    const snapshot = await getDocs(videosQuery);
-
-    videoGrid.innerHTML = "";
-
-    document.getElementById("postCount").textContent =
-      snapshot.size;
-
-    if (snapshot.empty) {
-      status.textContent = "You haven't uploaded any videos yet.";
-      return;
+    if (profileData.profilePicture) {
+      $("avatar").innerHTML = "";
+      const img = document.createElement("img");
+      img.src = profileData.profilePicture;
+      img.alt = "Profile picture";
+      $("avatar").appendChild(img);
+    } else {
+      $("avatar").textContent =
+        name.trim().charAt(0).toUpperCase() || "👤";
     }
 
-    status.textContent = "";
+    if (isOwnProfile) {
+      $("privateAccount").checked =
+        profileData.privateAccount === true;
+    }
 
-    const videos = [];
-
-    snapshot.forEach(item => {
-      videos.push(item.data());
-    });
-
-    videos.sort((a, b) => {
-      const dateA = a.createdAt?.seconds || 0;
-      const dateB = b.createdAt?.seconds || 0;
-      return dateB - dateA;
-    });
-
-    videos.forEach(video => {
-
-      const card = document.createElement("div");
-      card.className = "video-card";
-
-      const player = document.createElement("video");
-      player.src = video.videoUrl;
-      player.muted = true;
-      player.playsInline = true;
-      player.preload = "metadata";
-
-      const caption = document.createElement("div");
-      caption.className = "video-caption";
-      caption.textContent = video.caption || "";
-
-      card.append(player, caption);
-
-      card.addEventListener("click", () => {
-        window.open(video.videoUrl, "_blank");
-      });
-
-      videoGrid.appendChild(card);
-
-    });
+    document.title = name + " | FlixTOK";
 
   } catch (error) {
 
-    status.textContent = "Could not load your videos.";
     console.error(error);
+    $("profileName").textContent = "Profile unavailable";
 
   }
 
@@ -381,12 +646,12 @@ async function loadFollowStats() {
 
     const followersQuery = query(
       collection(db, "follows"),
-      where("followingId", "==", currentUser.uid)
+      where("followingId", "==", profileOwnerId)
     );
 
     const followingQuery = query(
       collection(db, "follows"),
-      where("followerId", "==", currentUser.uid)
+      where("followerId", "==", profileOwnerId)
     );
 
     const [followers, following] = await Promise.all([
@@ -394,88 +659,454 @@ async function loadFollowStats() {
       getDocs(followingQuery)
     ]);
 
-    document.getElementById("followersCount").textContent =
-      followers.size;
+    $("followersCount").textContent = followers.size;
+    $("followingCount").textContent = following.size;
 
-    document.getElementById("followingCount").textContent =
-      following.size;
+  } catch (error) {
+    console.error("Follow count error:", error);
+  }
+
+}
+
+async function loadVideos() {
+
+  $("status").textContent = "Loading videos...";
+  $("videoGrid").innerHTML = "";
+
+  try {
+
+    const videosQuery = query(
+      collection(db, "videos"),
+      where("uploaderId", "==", profileOwnerId)
+    );
+
+    const snapshot = await getDocs(videosQuery);
+
+    allVideos = [];
+
+    snapshot.forEach(item => {
+      allVideos.push({
+        id: item.id,
+        ...item.data()
+      });
+    });
+
+    allVideos.sort((a, b) =>
+      (b.createdAt?.seconds || 0) -
+      (a.createdAt?.seconds || 0)
+    );
+
+    $("postCount").textContent = allVideos.length;
+
+    showVideos();
 
   } catch (error) {
 
-    console.error("Could not load follow counts:", error);
+    $("status").textContent =
+      "Could not load videos: " + error.message;
 
   }
 
 }
 
-document.getElementById("editProfile").addEventListener(
-  "click",
-  async () => {
+async function showVideos() {
 
-    const currentUsername =
-      username.textContent.replace("@", "");
+  $("videoGrid").innerHTML = "";
+  $("status").textContent = "Loading...";
 
-    const newUsername = prompt(
-      "Enter your new username:",
-      currentUsername
+  let displayedVideos = [];
+
+  if (activeTab === "videos") {
+
+    displayedVideos = allVideos;
+
+  } else {
+
+    const likedChecks = await Promise.all(
+      allVideos.map(async video => {
+
+        try {
+
+          const likeSnap = await getDoc(
+            doc(db, "videos", video.id, "likes", currentUser.uid)
+          );
+
+          return likeSnap.exists() ? video : null;
+
+        } catch (error) {
+
+          console.error("Like check error:", error);
+          return null;
+
+        }
+
+      })
     );
 
-    if (!newUsername) return;
+    displayedVideos = likedChecks.filter(Boolean);
 
-    const cleanUsername = newUsername
-      .trim()
-      .replace(/^@/, "")
-      .replace(/\s+/g, "");
+  }
 
-    if (!cleanUsername) {
-      alert("Please enter a valid username.");
-      return;
+  $("status").textContent = displayedVideos.length
+    ? ""
+    : activeTab === "videos"
+      ? "You haven't uploaded any videos yet."
+      : "You haven't liked any of your own videos yet.";
+
+  displayedVideos.forEach(video => {
+
+    const card = document.createElement("div");
+    card.className = "video-card";
+
+    const player = document.createElement("video");
+    player.src = video.videoUrl;
+    player.muted = true;
+    player.playsInline = true;
+    player.preload = "metadata";
+
+    const caption = document.createElement("div");
+    caption.className = "video-caption";
+    caption.textContent = video.caption || "";
+
+    card.append(player, caption);
+
+    card.addEventListener("click", () => {
+      window.open(video.videoUrl, "_blank");
+    });
+
+    $("videoGrid").appendChild(card);
+
+  });
+
+}
+
+$("videosTab").addEventListener("click", () => {
+
+  activeTab = "videos";
+
+  $("videosTab").classList.add("active");
+  $("likedTab").classList.remove("active");
+
+  showVideos();
+
+});
+
+$("likedTab").addEventListener("click", () => {
+
+  activeTab = "liked";
+
+  $("likedTab").classList.add("active");
+  $("videosTab").classList.remove("active");
+
+  showVideos();
+
+});
+
+function openEdit() {
+
+  if (!isOwnProfile) return;
+
+  $("editName").value =
+    profileData.fullName || currentUser.displayName || "";
+
+  $("editUsername").value =
+    profileData.username || "";
+
+  $("editBio").value =
+    profileData.bio || "";
+
+  $("editModal").style.display = "flex";
+
+}
+
+$("editButton").addEventListener("click", openEdit);
+$("menuEdit").addEventListener("click", () => {
+  $("profileMenu").style.display = "none";
+  openEdit();
+});
+
+$("cancelEdit").addEventListener("click", () => {
+  $("editModal").style.display = "none";
+});
+
+$("saveProfile").addEventListener("click", async () => {
+
+  const name = $("editName").value.trim();
+  const userName = $("editUsername").value
+    .trim()
+    .replace(/^@/, "")
+    .replace(/\s+/g, "");
+
+  const bio = $("editBio").value.trim();
+
+  if (!name || !userName) {
+    alert("Please enter your name and username.");
+    return;
+  }
+
+  if (!/^[a-zA-Z0-9_.]{2,30}$/.test(userName)) {
+    alert("Username must be 2–30 characters and use only letters, numbers, dots or underscores.");
+    return;
+  }
+
+  $("saveProfile").disabled = true;
+  $("saveProfile").textContent = "Saving...";
+
+  try {
+
+    await setDoc(
+      doc(db, "users", currentUser.uid),
+      {
+        fullName: name,
+        username: userName,
+        bio: bio
+      },
+      { merge: true }
+    );
+
+    await setDoc(
+      doc(db, "publicProfiles", currentUser.uid),
+      {
+        fullName: name,
+        username: userName,
+        bio: bio,
+        profilePicture: profileData.profilePicture || ""
+      },
+      { merge: true }
+    );
+
+    await updateProfile(currentUser, {
+      displayName: name
+    });
+
+    profileData.fullName = name;
+    profileData.username = userName;
+    profileData.bio = bio;
+
+    $("profileName").textContent = name;
+    $("username").textContent = "@" + userName;
+    $("bio").textContent = bio;
+
+    $("editModal").style.display = "none";
+
+    alert("Your profile has been updated!");
+
+  } catch (error) {
+
+    alert("Could not save profile: " + error.message);
+
+  } finally {
+
+    $("saveProfile").disabled = false;
+    $("saveProfile").textContent = "Save";
+
+  }
+
+});
+
+$("photoButton").addEventListener("click", () => {
+  if (isOwnProfile) $("photoInput").click();
+});
+
+$("photoInput").addEventListener("change", async event => {
+
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Your photo must be smaller than 10MB.");
+    return;
+  }
+
+  $("photoButton").textContent = "...";
+
+  try {
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("upload_preset", IMAGE_UPLOAD_PRESET);
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+      {
+        method: "POST",
+        body: formData
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+      throw new Error(
+        result.error?.message || "Photo upload failed."
+      );
     }
 
-    try {
+    const imageUrl = result.secure_url;
 
-      await setDoc(
-        doc(db, "users", currentUser.uid),
-        { username: cleanUsername },
-        { merge: true }
-      );
+    await setDoc(
+      doc(db, "users", currentUser.uid),
+      { profilePicture: imageUrl },
+      { merge: true }
+    );
 
-      await setDoc(
-        doc(db, "publicProfiles", currentUser.uid),
-        { username: cleanUsername },
-        { merge: true }
-      );
+    await setDoc(
+      doc(db, "publicProfiles", currentUser.uid),
+      { profilePicture: imageUrl },
+      { merge: true }
+    );
 
-      username.textContent = "@" + cleanUsername;
+    profileData.profilePicture = imageUrl;
 
-      alert("Username updated successfully!");
+    $("avatar").innerHTML = "";
 
-    } catch (error) {
+    const img = document.createElement("img");
+    img.src = imageUrl;
+    img.alt = "Profile picture";
 
-      alert("Could not update username: " + error.message);
+    $("avatar").appendChild(img);
 
+    alert("Profile picture updated!");
+
+  } catch (error) {
+
+    alert("Photo upload failed: " + error.message);
+
+  } finally {
+
+    $("photoButton").textContent = "+";
+    event.target.value = "";
+
+  }
+
+});
+
+async function shareProfile() {
+
+  const profileLink =
+    location.origin +
+    location.pathname +
+    "?uid=" +
+    encodeURIComponent(profileOwnerId);
+
+  const shareData = {
+    title: "My FlixTOK Profile",
+    text: "Follow me on FlixTOK!",
+    url: profileLink
+  };
+
+  try {
+
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(profileLink);
+      alert("Profile link copied!");
+    }
+
+  } catch (error) {
+
+    if (error.name !== "AbortError") {
+      alert("Could not share profile: " + error.message);
     }
 
   }
-);
 
-document.getElementById("logout").addEventListener(
-  "click",
-  async () => {
+}
 
-    if (!confirm("Are you sure you want to log out?")) {
-      return;
-    }
+$("shareButton").addEventListener("click", shareProfile);
+$("shareTop").addEventListener("click", shareProfile);
+$("menuShare").addEventListener("click", () => {
+  $("profileMenu").style.display = "none";
+  shareProfile();
+});
 
-    try {
-      await signOut(auth);
-      window.location.replace("login.html");
-    } catch (error) {
-      alert("Logout failed: " + error.message);
-    }
+$("menuButton").addEventListener("click", () => {
+
+  const menu = $("profileMenu");
+
+  menu.style.display =
+    menu.style.display === "block" ? "none" : "block";
+
+});
+
+$("menuSettings").addEventListener("click", () => {
+
+  $("profileMenu").style.display = "none";
+  $("settingsModal").style.display = "flex";
+
+});
+
+$("closeSettings").addEventListener("click", () => {
+  $("settingsModal").style.display = "none";
+});
+
+$("saveSettings").addEventListener("click", async () => {
+
+  if (!isOwnProfile) return;
+
+  const privateAccount = $("privateAccount").checked;
+
+  try {
+
+    await setDoc(
+      doc(db, "users", currentUser.uid),
+      { privateAccount },
+      { merge: true }
+    );
+
+    profileData.privateAccount = privateAccount;
+
+    $("settingsModal").style.display = "none";
+
+    alert(
+      "Setting saved. Full private-account protection still requires updates to your feed and Firestore security rules."
+    );
+
+  } catch (error) {
+
+    alert("Could not save setting: " + error.message);
 
   }
-);
+
+});
+
+$("menuLogout").addEventListener("click", async () => {
+
+  $("profileMenu").style.display = "none";
+
+  if (!confirm("Are you sure you want to log out?")) return;
+
+  try {
+
+    await signOut(auth);
+    location.replace("login.html");
+
+  } catch (error) {
+
+    alert("Logout failed: " + error.message);
+
+  }
+
+});
+
+document.addEventListener("click", event => {
+
+  if (
+    !event.target.closest("#profileMenu") &&
+    !event.target.closest("#menuButton")
+  ) {
+    $("profileMenu").style.display = "none";
+  }
+
+});
 
 </script>
 
