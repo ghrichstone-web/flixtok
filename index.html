@@ -1,96 +1,413 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlixTOK</title>
+<title>FlixTOK Inbox</title>
+<script type="module" src="./auth-guard.js"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#080808;color:white;
+  font-family:Arial,sans-serif;
+  padding-bottom:85px;visibility:hidden
 }
-
-body {
-  margin: 0;
-  background: #080808;
-  color: white;
-  font-family: Arial, sans-serif;
+header{
+  padding:20px 18px 15px;
+  display:flex;justify-content:space-between;
+  align-items:center
 }
-
-header {
-  padding: 35px 15px;
-  text-align: center;
-  color: #ff3158;
-  font-size: 38px;
-  font-weight: bold;
+header h1{font-size:27px}
+.header-icon{
+  background:#202020;border:0;color:white;
+  width:40px;height:40px;border-radius:50%;
+  font-size:19px
 }
-
-main {
-  text-align: center;
-  padding: 50px 20px;
+.tabs{
+  display:flex;gap:30px;padding:0 18px;
+  border-bottom:1px solid #252525
 }
-
-h2 {
-  font-size: 26px;
+.tabs button{
+  background:none;border:0;color:#888;
+  font-size:16px;font-weight:bold;
+  padding:15px 2px
 }
-
-p {
-  color: #aaa;
+.tabs button.active{
+  color:white;border-bottom:3px solid #ff3158
 }
-
-button {
-  width: 90%;
-  padding: 16px;
-  margin: 12px;
-  border: none;
-  border-radius: 8px;
-  background: #ff3158;
-  color: white;
-  font-size: 17px;
+.search{
+  margin:15px 16px;
+  background:#1c1c1c;border-radius:9px;
+  display:flex;align-items:center;padding:0 12px
 }
-
-.secondary {
-  background: #252525;
+.search input{
+  width:100%;background:none;border:0;
+  outline:none;color:white;padding:13px;
+  font-size:14px
+}
+.section-label{
+  padding:14px 18px;color:#aaa;
+  font-size:13px;font-weight:bold
+}
+.message{
+  display:flex;align-items:center;
+  gap:13px;padding:14px 17px;
+  border-bottom:1px solid #202020;
+  text-decoration:none;color:white
+}
+.avatar{
+  width:52px;height:52px;flex-shrink:0;
+  border-radius:50%;background:#292929;
+  display:grid;place-items:center;
+  overflow:hidden;font-size:22px
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.details{flex:1;min-width:0}
+.details strong{font-size:14px}
+.details p{
+  color:#999;font-size:13px;
+  margin-top:6px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap
+}
+.time{font-size:11px;color:#777}
+.unread-dot{
+  width:9px;height:9px;background:#ff3158;
+  border-radius:50%;flex-shrink:0
+}
+.activity-icon{
+  width:25px;height:25px;
+  border-radius:50%;display:grid;
+  place-items:center;background:#ff3158;
+  font-size:13px;margin-left:-27px;
+  margin-top:28px;border:2px solid #080808
+}
+.activity-preview{
+  width:48px;height:58px;object-fit:cover;
+  border-radius:5px
+}
+.empty{
+  text-align:center;padding:55px 20px;
+  color:#888;font-size:14px
+}
+.empty strong{
+  display:block;color:white;
+  font-size:17px;margin-bottom:9px
+}
+#status{
+  text-align:center;color:#999;
+  padding:12px;font-size:12px
+}
+nav{
+  position:fixed;bottom:0;left:0;width:100%;
+  display:flex;justify-content:space-around;
+  padding:12px 4px calc(12px + env(safe-area-inset-bottom));
+  background:#111;border-top:1px solid #292929;
+  z-index:10
+}
+nav a{
+  color:#aaa;text-decoration:none;
+  font-size:11px;text-align:center;
+  position:relative
+}
+nav a.active{color:#ff3158}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+.badge{
+  position:absolute;top:-5px;right:8px;
+  background:#ff3158;color:white;
+  border-radius:20px;padding:2px 5px;
+  font-size:10px;min-width:16px
 }
 </style>
 </head>
 
 <body>
 
-<header>FlixTOK</header>
+<header>
+  <h1>Inbox</h1>
+  <button class="header-icon" id="searchButton">⌕</button>
+</header>
 
-<main>
-<h2>Welcome to FlixTOK!</h2>
+<div class="tabs">
+  <button id="messagesTab" class="active">Messages</button>
+  <button id="activityTab">Activities</button>
+</div>
 
-<p>Discover, create and share amazing videos.</p>
+<div class="search" id="searchBox" hidden>
+  <span>⌕</span>
+  <input id="searchInput" placeholder="Search messages or activities">
+</div>
 
-<br>
+<p id="status">Loading...</p>
+<div id="content"></div>
 
-<button onclick="location.href='login.html'">
-Login
-</button>
+<nav>
+  <a href="feed.html"><span>⌂</span>Home</a>
+  <a href="discover.html"><span>⌕</span>Discover</a>
+  <a href="upload.html"><span>＋</span>Upload</a>
+  <a href="inbox.html" class="active">
+    <span>✉</span>Inbox
+    <b class="badge" id="inboxBadge" hidden>0</b>
+  </a>
+  <a href="profile.html"><span>♙</span>Profile</a>
+</nav>
 
-<button class="secondary"
-onclick="location.href='register.html'">
-Create Account
-</button>
+<script type="module">
+import {auth,db} from "./firebase.js";
 
-<br><br>
+import {onAuthStateChanged}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
-<button onclick="location.href='feed.html'">
-Explore Videos
-</button>
+import {
+ collection,query,where,onSnapshot,
+ orderBy,limit,writeBatch,doc
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-</main>
+const content=document.getElementById("content");
+const status=document.getElementById("status");
+const messagesTab=document.getElementById("messagesTab");
+const activityTab=document.getElementById("activityTab");
+const searchBox=document.getElementById("searchBox");
+const searchInput=document.getElementById("searchInput");
+const inboxBadge=document.getElementById("inboxBadge");
 
-</body>
-  <style>
-body {
-  visibility: hidden;
+let currentUser=null;
+let currentTab="messages";
+let allNotifications=[];
+let unsubscribe=null;
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#039;"
+ }[c]));
 }
-</style>
 
-<script type="module" src="./auth-guard.js"></script>
+function timeAgo(timestamp){
+ if(!timestamp)return "";
+ const date=timestamp.toDate?timestamp.toDate():new Date(timestamp);
+ const seconds=Math.floor((Date.now()-date.getTime())/1000);
+ if(seconds<60)return "now";
+ if(seconds<3600)return Math.floor(seconds/60)+"m";
+ if(seconds<86400)return Math.floor(seconds/3600)+"h";
+ if(seconds<604800)return Math.floor(seconds/86400)+"d";
+ return date.toLocaleDateString();
+}
+
+function updateBadge(){
+ const count=allNotifications.filter(n=>!n.read).length;
+ inboxBadge.hidden=count===0;
+ inboxBadge.textContent=count>99?"99+":count;
+}
+
+function avatarHTML(url,name){
+ if(url){
+  return `<img src="${escapeHTML(url)}" alt="">`;
+ }
+ return escapeHTML((name||"👤").charAt(0).toUpperCase());
+}
+
+function showEmpty(title,message){
+ content.innerHTML=`
+ <div class="empty">
+ <strong>${escapeHTML(title)}</strong>
+ ${escapeHTML(message)}
+ </div>`;
+}
+
+function renderActivities(){
+ currentTab="activity";
+ messagesTab.classList.remove("active");
+ activityTab.classList.add("active");
+
+ const term=searchInput.value.toLowerCase().trim();
+
+ const filtered=allNotifications.filter(n=>{
+  const text=[
+   n.actorName,n.message,n.type
+  ].join(" ").toLowerCase();
+  return text.includes(term);
+ });
+
+ content.innerHTML="";
+
+ if(!filtered.length){
+  status.textContent="";
+  showEmpty("No activities yet","Your likes, comments and new followers will appear here.");
+  return;
+ }
+
+ status.textContent=filtered.length+" activities";
+
+ const heading=document.createElement("div");
+ heading.className="section-label";
+ heading.textContent="Recent activities";
+ content.appendChild(heading);
+
+ filtered.forEach(n=>{
+  const item=document.createElement("div");
+  item.className="message";
+
+  const icon=n.type==="follow"?"＋":
+             n.type==="like"?"♥":
+             n.type==="comment"?"💬":"•";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.innerHTML=avatarHTML(n.actorPhoto,n.actorName);
+
+  const details=document.createElement("div");
+  details.className="details";
+
+  const name=document.createElement("strong");
+  name.textContent=n.actorName||"FlixTOK user";
+
+  const description=document.createElement("p");
+
+  if(n.type==="follow"){
+   description.textContent="started following you";
+  }else if(n.type==="like"){
+   description.textContent="liked your video";
+  }else if(n.type==="comment"){
+   description.textContent=n.message||"commented on your video";
+  }else{
+   description.textContent=n.message||"interacted with you";
+  }
+
+  details.append(name,description);
+
+  const right=document.createElement("div");
+  right.style.display="flex";
+  right.style.alignItems="center";
+  right.style.gap="9px";
+
+  const time=document.createElement("span");
+  time.className="time";
+  time.textContent=timeAgo(n.createdAt);
+  right.appendChild(time);
+
+  if(!n.read){
+   const dot=document.createElement("span");
+   dot.className="unread-dot";
+   right.appendChild(dot);
+  }
+
+  item.append(avatar,details,right);
+  content.appendChild(item);
+ });
+}
+
+function showMessages(){
+ currentTab="messages";
+ messagesTab.classList.add("active");
+ activityTab.classList.remove("active");
+ status.textContent="";
+ content.innerHTML="";
+
+ const term=searchInput.value.toLowerCase().trim();
+
+ const item=document.createElement("a");
+ item.href="messages.html";
+ item.className="message";
+
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent="💬";
+
+ const details=document.createElement("div");
+ details.className="details";
+
+ const title=document.createElement("strong");
+ title.textContent="Your messages";
+
+ const description=document.createElement("p");
+ description.textContent="Open your conversations and chat with friends";
+
+ details.append(title,description);
+ item.append(avatar,details);
+
+ if("your messages open your conversations".includes(term)){
+  content.appendChild(item);
+ }else{
+  showEmpty("No matching messages","Try another search.");
+ }
+}
+
+async function markActivitiesRead(){
+ const unread=allNotifications.filter(n=>!n.read);
+ if(!unread.length)return;
+
+ try{
+  const batch=writeBatch(db);
+  unread.forEach(n=>{
+   batch.update(doc(db,"notifications",n.id),{read:true});
+  });
+  await batch.commit();
+ }catch(error){
+  console.error("Could not mark activities read:",error);
+ }
+}
+
+messagesTab.addEventListener("click",showMessages);
+
+activityTab.addEventListener("click",()=>{
+ renderActivities();
+ markActivitiesRead();
+});
+
+searchInput.addEventListener("input",()=>{
+ if(currentTab==="activity")renderActivities();
+ else showMessages();
+});
+
+document.getElementById("searchButton").addEventListener("click",()=>{
+ searchBox.hidden=!searchBox.hidden;
+ if(!searchBox.hidden)searchInput.focus();
+ else{
+  searchInput.value="";
+  if(currentTab==="activity")renderActivities();
+  else showMessages();
+ }
+});
+
+onAuthStateChanged(auth,user=>{
+ if(!user){
+  window.location.replace("login.html");
+  return;
+ }
+
+ currentUser=user;
+ document.body.style.visibility="visible";
+ showMessages();
+
+ const q=query(
+  collection(db,"notifications"),
+  where("recipientId","==",user.uid)
+ );
+
+ unsubscribe=onSnapshot(q,snapshot=>{
+  allNotifications=snapshot.docs.map(d=>({
+   id:d.id,...d.data()
+  }));
+
+  allNotifications.sort((a,b)=>
+   (b.createdAt?.toMillis?.()||0)-
+   (a.createdAt?.toMillis?.()||0)
+  );
+
+  updateBadge();
+
+  if(currentTab==="activity")renderActivities();
+ },error=>{
+  console.error(error);
+  status.textContent="Could not load activities.";
+ });
+});
+
+window.addEventListener("beforeunload",()=>{
+ if(unsubscribe)unsubscribe();
+});
+</script>
+</body>
 </html>
