@@ -8,109 +8,228 @@
 <script type="module" src="./auth-guard.js"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{
- background:#080808;color:white;
- font-family:Arial,sans-serif;
- visibility:hidden;padding-bottom:80px
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-header{
- position:sticky;top:0;background:#080808;
- z-index:5;padding:18px;
- border-bottom:1px solid #222
+
+body {
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  visibility: hidden;
+  padding-bottom: 85px;
 }
-.top{
- display:flex;align-items:center;
- justify-content:space-between
+
+header {
+  position: sticky;
+  top: 0;
+  background: #080808;
+  z-index: 5;
+  padding: 17px;
+  border-bottom: 1px solid #222;
 }
-h1{font-size:25px}
-.new{
- background:#ff3158;color:white;border:0;
- border-radius:50%;width:40px;height:40px;
- font-size:24px
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-.search{
- margin-top:17px;background:#202020;
- border-radius:10px;padding:0 13px;
- display:flex;align-items:center
+
+h1 {
+  font-size: 25px;
 }
-.search input{
- width:100%;background:none;border:0;
- outline:none;color:white;padding:13px;
- font-size:14px
+
+.new {
+  background: #ff3158;
+  color: white;
+  border: 0;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
 }
-.section{
- padding:17px 17px 8px;
- color:#aaa;font-size:13px;font-weight:bold
+
+.search {
+  margin-top: 15px;
+  background: #202020;
+  border-radius: 10px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
 }
-.person{
- display:flex;align-items:center;
- gap:13px;padding:14px 17px;
- text-decoration:none;color:white;
- border-bottom:1px solid #1e1e1e
+
+.search input {
+  width: 100%;
+  background: none;
+  border: 0;
+  outline: none;
+  color: white;
+  padding: 13px;
+  font-size: 14px;
 }
-.avatar{
- width:54px;height:54px;flex-shrink:0;
- border-radius:50%;background:#292929;
- display:grid;place-items:center;
- overflow:hidden;font-size:22px
+
+.section {
+  padding: 17px 17px 8px;
+  color: #aaa;
+  font-size: 12px;
+  font-weight: bold;
 }
-.avatar img{
- width:100%;height:100%;object-fit:cover
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 17px;
+  color: white;
+  border-bottom: 1px solid #1e1e1e;
+  text-decoration: none;
+  width: 100%;
 }
-.details{flex:1;min-width:0}
-.name{
- font-size:15px;font-weight:bold;
- display:block;overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap
+
+.person.notification {
+  background: #0d0d0d;
 }
-.preview{
- color:#999;font-size:13px;
- margin-top:6px;overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap
+
+.avatar {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #292929;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 22px;
 }
-.right{
- display:flex;flex-direction:column;
- align-items:flex-end;gap:8px
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.time{font-size:11px;color:#888}
-.badge{
- background:#ff3158;color:white;
- min-width:19px;height:19px;
- border-radius:20px;padding:2px 6px;
- font-size:11px;text-align:center
+
+.notificationIcon {
+  background: #292929;
+  font-size: 24px;
 }
-.empty{
- text-align:center;padding:65px 20px;
- color:#888;font-size:14px
+
+.details {
+  flex: 1;
+  min-width: 0;
 }
-.empty strong{
- display:block;color:white;
- font-size:19px;margin-bottom:10px
+
+.name {
+  font-size: 15px;
+  font-weight: bold;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-#status{
- text-align:center;color:#999;
- font-size:13px;padding:12px
+
+.preview {
+  color: #999;
+  font-size: 13px;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-nav{
- position:fixed;bottom:0;left:0;width:100%;
- display:flex;justify-content:space-around;
- background:#111;border-top:1px solid #292929;
- padding:12px 4px calc(12px + env(safe-area-inset-bottom));
- z-index:10
+
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
-nav a{
- color:#aaa;text-decoration:none;
- font-size:11px;text-align:center;
- position:relative
+
+.time {
+  font-size: 11px;
+  color: #888;
+  white-space: nowrap;
 }
-nav a.active{color:#ff3158}
-nav span{display:block;font-size:21px;margin-bottom:4px}
-.navbadge{
- position:absolute;top:-5px;right:7px;
- background:#ff3158;color:white;
- border-radius:20px;padding:2px 5px;
- font-size:10px
+
+.badge {
+  background: #ff3158;
+  color: white;
+  min-width: 19px;
+  height: 19px;
+  border-radius: 20px;
+  padding: 2px 6px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.unreadDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff3158;
+}
+
+.empty {
+  text-align: center;
+  padding: 65px 20px;
+  color: #888;
+  font-size: 14px;
+}
+
+.empty strong {
+  display: block;
+  color: white;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+#status {
+  text-align: center;
+  color: #999;
+  font-size: 13px;
+  padding: 12px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: #111;
+  border-top: 1px solid #292929;
+  padding: 12px 4px calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+}
+
+nav a {
+  color: #aaa;
+  text-decoration: none;
+  font-size: 11px;
+  text-align: center;
+  position: relative;
+}
+
+nav a.active {
+  color: #ff3158;
+}
+
+nav span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+
+.navbadge {
+  position: absolute;
+  top: -5px;
+  right: 7px;
+  background: #ff3158;
+  color: white;
+  border-radius: 20px;
+  padding: 2px 5px;
+  font-size: 10px;
 }
 </style>
 </head>
@@ -118,224 +237,476 @@ nav span{display:block;font-size:21px;margin-bottom:4px}
 <body>
 
 <header>
- <div class="top">
-  <h1>Messages</h1>
-  <button class="new" id="newMessage" title="Find someone">＋</button>
- </div>
+  <div class="top">
+    <h1>Messages</h1>
+    <button class="new" id="newMessage" title="Find someone">＋</button>
+  </div>
 
- <div class="search">
-  <span>⌕</span>
-  <input id="searchInput" placeholder="Search conversations">
- </div>
+  <div class="search">
+    <span>⌕</span>
+    <input id="searchInput" placeholder="Search messages and notifications">
+  </div>
 </header>
 
-<div class="section">MESSAGES</div>
-<p id="status">Loading conversations...</p>
+<div class="section">MESSAGES & NOTIFICATIONS 🔔</div>
+
+<p id="status">Loading...</p>
+
 <div id="conversationList"></div>
 
 <nav>
- <a href="feed.html"><span>⌂</span>Home</a>
- <a href="discover.html"><span>⌕</span>Discover</a>
- <a href="upload.html"><span>＋</span>Upload</a>
- <a href="inbox.html"><span>✉</span>Inbox</a>
- <a href="profile.html"><span>♙</span>Profile</a>
+  <a href="feed.html">
+    <span>⌂</span>Home
+  </a>
+
+  <a href="discover.html">
+    <span>⌕</span>Discover
+  </a>
+
+  <a href="upload.html">
+    <span>＋</span>Upload
+  </a>
+
+  <a href="messages.html" class="active">
+    <span>✉</span>Inbox
+    <b id="navBadge" class="navbadge" style="display:none"></b>
+  </a>
+
+  <a href="profile.html">
+    <span>♙</span>Profile
+  </a>
 </nav>
 
 <script type="module">
-import {auth,db} from "./firebase.js";
+
+import { auth, db } from "./firebase.js";
 
 import {
- onAuthStateChanged
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
- collection,query,where,onSnapshot,
- doc,getDoc
+  collection,
+  query,
+  where,
+  onSnapshot,
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const list=document.getElementById("conversationList");
-const status=document.getElementById("status");
-const searchInput=document.getElementById("searchInput");
+const list = document.getElementById("conversationList");
+const status = document.getElementById("status");
+const searchInput = document.getElementById("searchInput");
+const navBadge = document.getElementById("navBadge");
 
-let currentUser=null;
-let conversations=[];
-let unsubscribe=null;
-const profileCache={};
+let currentUser = null;
+let conversations = [];
+let notifications = [];
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#039;"
- }[c]));
+let unsubscribeConversations = null;
+let unsubscribeNotifications = null;
+
+const profileCache = {};
+
+function timeAgo(timestamp) {
+  if (!timestamp) return "";
+
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
+
+  const seconds = Math.floor(
+    (Date.now() - date.getTime()) / 1000
+  );
+
+  if (seconds < 60) return "now";
+  if (seconds < 3600) return Math.floor(seconds / 60) + "m";
+  if (seconds < 86400) return Math.floor(seconds / 3600) + "h";
+  if (seconds < 604800) return Math.floor(seconds / 86400) + "d";
+
+  return date.toLocaleDateString();
 }
 
-function timeAgo(timestamp){
- if(!timestamp)return "";
- const date=timestamp.toDate?
-  timestamp.toDate():new Date(timestamp);
- const seconds=Math.floor((Date.now()-date.getTime())/1000);
- if(seconds<60)return "now";
- if(seconds<3600)return Math.floor(seconds/60)+"m";
- if(seconds<86400)return Math.floor(seconds/3600)+"h";
- if(seconds<604800)return Math.floor(seconds/86400)+"d";
- return date.toLocaleDateString();
-}
+function timestampValue(timestamp) {
+  if (!timestamp) return 0;
 
-async function getProfile(uid){
- if(profileCache[uid])return profileCache[uid];
-
- try{
-  const snap=await getDoc(doc(db,"publicProfiles",uid));
-  const data=snap.exists()?snap.data():{};
-  profileCache[uid]=data;
-  return data;
- }catch(error){
-  console.error("Profile lookup failed:",error);
-  return {};
- }
-}
-
-function getOtherId(data){
- return (data.participants||[]).find(id=>id!==currentUser.uid);
-}
-
-function render(){
- const term=searchInput.value.toLowerCase().trim();
-
- const filtered=conversations.filter(c=>{
-  const name=(c.displayName||"").toLowerCase();
-  const preview=(c.lastMessage||"").toLowerCase();
-  return name.includes(term)||preview.includes(term);
- });
-
- list.innerHTML="";
-
- if(!filtered.length){
-  status.textContent="";
-  list.innerHTML=`
-   <div class="empty">
-    <strong>${term?"No conversations found":"Your inbox is empty"}</strong>
-    ${term?"Try another search.":"Start a conversation with someone on FlixTOK."}
-   </div>`;
-  return;
- }
-
- status.textContent=filtered.length+" conversation(s)";
-
- filtered.forEach(c=>{
-  const item=document.createElement("a");
-  item.className="person";
-  item.href="chat.html?user="+encodeURIComponent(c.otherId);
-
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-
-  if(c.photo){
-   const img=document.createElement("img");
-   img.src=c.photo;
-   img.alt="";
-   avatar.appendChild(img);
-  }else{
-   avatar.textContent=(c.displayName||"U").charAt(0).toUpperCase();
+  if (timestamp.toMillis) {
+    return timestamp.toMillis();
   }
 
-  const details=document.createElement("div");
-  details.className="details";
+  const date = new Date(timestamp);
+  return date.getTime() || 0;
+}
 
-  const name=document.createElement("span");
-  name.className="name";
-  name.textContent=c.displayName;
-
-  const preview=document.createElement("p");
-  preview.className="preview";
-  preview.textContent=c.lastMessage||"Start a conversation";
-
-  details.append(name,preview);
-
-  const right=document.createElement("div");
-  right.className="right";
-
-  const time=document.createElement("span");
-  time.className="time";
-  time.textContent=timeAgo(c.updatedAt);
-  right.appendChild(time);
-
-  if(c.unread>0){
-   const badge=document.createElement("span");
-   badge.className="badge";
-   badge.textContent=c.unread>99?"99+":c.unread;
-   right.appendChild(badge);
+async function getProfile(uid) {
+  if (profileCache[uid]) {
+    return profileCache[uid];
   }
 
-  item.append(avatar,details,right);
-  list.appendChild(item);
- });
+  try {
+    const snap = await getDoc(
+      doc(db, "publicProfiles", uid)
+    );
+
+    const data = snap.exists() ? snap.data() : {};
+
+    profileCache[uid] = data;
+
+    return data;
+
+  } catch (error) {
+    console.error("Profile lookup failed:", error);
+    return {};
+  }
 }
 
-async function prepareConversations(snapshot){
- const results=await Promise.all(snapshot.docs.map(async item=>{
-  const data=item.data();
-  const otherId=getOtherId(data);
-
-  if(!otherId)return null;
-
-  const profile=await getProfile(otherId);
-  const nameMap=data.names||{};
-
-  return {
-   id:item.id,
-   otherId,
-   displayName:
-    profile.fullName||
-    profile.username||
-    nameMap[otherId]||
-    "FlixTOK User",
-   photo:profile.profilePicture||"",
-   lastMessage:data.lastMessage||"",
-   updatedAt:data.updatedAt,
-   unread:Number(data.unreadCounts?.[currentUser.uid]||0)
-  };
- }));
-
- conversations=results.filter(Boolean);
- conversations.sort((a,b)=>{
-  const ta=a.updatedAt?.toMillis?.()||0;
-  const tb=b.updatedAt?.toMillis?.()||0;
-  return tb-ta;
- });
-
- render();
+function getOtherId(data) {
+  return (data.participants || []).find(
+    id => id !== currentUser.uid
+  );
 }
 
-searchInput.addEventListener("input",render);
+function notificationIcon(type) {
+  if (type === "follow") return "👤";
+  if (type === "like") return "❤️";
+  if (type === "comment") return "💬";
+  return "🔔";
+}
 
-document.getElementById("newMessage").addEventListener("click",()=>{
- window.location.href="discover.html";
+function notificationTitle(data) {
+  if (data.actorName) return data.actorName;
+
+  if (data.type === "follow") return "New follower";
+  if (data.type === "like") return "New like";
+  if (data.type === "comment") return "New comment";
+
+  return "FlixTOK notification";
+}
+
+function notificationPreview(data) {
+  if (data.message) return data.message;
+
+  if (data.type === "follow") {
+    return "Started following you";
+  }
+
+  if (data.type === "like") {
+    return "Liked your video";
+  }
+
+  if (data.type === "comment") {
+    return "Commented on your video";
+  }
+
+  return "You have a new notification";
+}
+
+function render() {
+  const term = searchInput.value.toLowerCase().trim();
+
+  const conversationItems = conversations
+    .filter(item => {
+      return (
+        item.displayName.toLowerCase().includes(term) ||
+        item.lastMessage.toLowerCase().includes(term)
+      );
+    })
+    .map(item => ({
+      kind: "conversation",
+      data: item,
+      time: timestampValue(item.updatedAt)
+    }));
+
+  const notificationItems = notifications
+    .filter(item => {
+      const title = notificationTitle(item).toLowerCase();
+      const preview = notificationPreview(item).toLowerCase();
+
+      return title.includes(term) || preview.includes(term);
+    })
+    .map(item => ({
+      kind: "notification",
+      data: item,
+      time: timestampValue(item.createdAt)
+    }));
+
+  const combined = [
+    ...conversationItems,
+    ...notificationItems
+  ].sort((a, b) => b.time - a.time);
+
+  list.innerHTML = "";
+
+  const unreadNotifications = notifications.filter(
+    item => item.read !== true
+  ).length;
+
+  const unreadMessages = conversations.reduce(
+    (total, item) => total + item.unread,
+    0
+  );
+
+  const totalUnread = unreadNotifications + unreadMessages;
+
+  if (totalUnread > 0) {
+    navBadge.style.display = "block";
+    navBadge.textContent = totalUnread > 99
+      ? "99+"
+      : totalUnread;
+  } else {
+    navBadge.style.display = "none";
+  }
+
+  if (!combined.length) {
+    status.textContent = "";
+
+    const empty = document.createElement("div");
+    empty.className = "empty";
+
+    const heading = document.createElement("strong");
+
+    heading.textContent = term
+      ? "No results found"
+      : "Your inbox is empty";
+
+    const message = document.createElement("p");
+
+    message.textContent = term
+      ? "Try another search."
+      : "Your messages and notifications will appear here.";
+
+    empty.append(heading, message);
+    list.appendChild(empty);
+
+    return;
+  }
+
+  status.textContent =
+    combined.length + " inbox item(s)";
+
+  combined.forEach(entry => {
+
+    const item = document.createElement(
+      entry.kind === "conversation" ? "a" : "div"
+    );
+
+    item.className = "person";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+
+    const details = document.createElement("div");
+    details.className = "details";
+
+    const name = document.createElement("span");
+    name.className = "name";
+
+    const preview = document.createElement("p");
+    preview.className = "preview";
+
+    const right = document.createElement("div");
+    right.className = "right";
+
+    const time = document.createElement("span");
+    time.className = "time";
+
+    if (entry.kind === "conversation") {
+
+      const c = entry.data;
+
+      item.href =
+        "chat.html?user=" +
+        encodeURIComponent(c.otherId);
+
+      if (c.photo) {
+        const img = document.createElement("img");
+        img.src = c.photo;
+        img.alt = "";
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent =
+          (c.displayName || "U").charAt(0).toUpperCase();
+      }
+
+      name.textContent = c.displayName;
+
+      preview.textContent =
+        c.lastMessage || "Start a conversation";
+
+      time.textContent = timeAgo(c.updatedAt);
+
+      if (c.unread > 0) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent =
+          c.unread > 99 ? "99+" : c.unread;
+
+        right.appendChild(badge);
+      }
+
+    } else {
+
+      const n = entry.data;
+
+      item.classList.add("notification");
+
+      avatar.classList.add("notificationIcon");
+      avatar.textContent = notificationIcon(n.type);
+
+      name.textContent = notificationTitle(n);
+
+      preview.textContent = notificationPreview(n);
+
+      time.textContent = timeAgo(n.createdAt);
+
+      if (n.actorPhoto) {
+        const img = document.createElement("img");
+        img.src = n.actorPhoto;
+        img.alt = "";
+        avatar.innerHTML = "";
+        avatar.appendChild(img);
+      }
+
+      if (n.read !== true) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "NEW";
+
+        right.appendChild(badge);
+      }
+    }
+
+    details.append(name, preview);
+    right.appendChild(time);
+
+    item.append(avatar, details, right);
+    list.appendChild(item);
+  });
+}
+
+async function prepareConversations(snapshot) {
+
+  const results = await Promise.all(
+    snapshot.docs.map(async item => {
+
+      const data = item.data();
+      const otherId = getOtherId(data);
+
+      if (!otherId) return null;
+
+      const profile = await getProfile(otherId);
+      const nameMap = data.names || {};
+
+      return {
+        id: item.id,
+        otherId,
+
+        displayName:
+          profile.fullName ||
+          profile.username ||
+          nameMap[otherId] ||
+          "FlixTOK User",
+
+        photo:
+          profile.profilePicture ||
+          profile.photoURL ||
+          profile.photoUrl ||
+          "",
+
+        lastMessage: data.lastMessage || "",
+        updatedAt: data.updatedAt,
+
+        unread: Number(
+          data.unreadCounts?.[currentUser.uid] || 0
+        )
+      };
+    })
+  );
+
+  conversations = results.filter(Boolean);
+
+  render();
+}
+
+searchInput.addEventListener("input", render);
+
+document.getElementById("newMessage").addEventListener(
+  "click",
+  () => {
+    window.location.href = "discover.html";
+  }
+);
+
+onAuthStateChanged(auth, user => {
+
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  currentUser = user;
+
+  document.body.style.visibility = "visible";
+
+  // Listen for conversations.
+
+  const conversationsQuery = query(
+    collection(db, "conversations"),
+    where("participants", "array-contains", user.uid)
+  );
+
+  unsubscribeConversations = onSnapshot(
+    conversationsQuery,
+    prepareConversations,
+    error => {
+      console.error("Messages error:", error);
+      status.textContent =
+        "Could not load messages: " + error.message;
+    }
+  );
+
+  // Listen for notifications.
+
+  const notificationsQuery = query(
+    collection(db, "notifications"),
+    where("recipientId", "==", user.uid)
+  );
+
+  unsubscribeNotifications = onSnapshot(
+    notificationsQuery,
+    snapshot => {
+
+      notifications = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      notifications.sort((a, b) => {
+        return timestampValue(b.createdAt) -
+          timestampValue(a.createdAt);
+      });
+
+      render();
+    },
+    error => {
+      console.error("Notifications error:", error);
+      status.textContent =
+        "Could not load notifications: " + error.message;
+    }
+  );
+
 });
 
-onAuthStateChanged(auth,user=>{
- if(!user){
-  window.location.replace("login.html");
-  return;
- }
+window.addEventListener("beforeunload", () => {
+  if (unsubscribeConversations) {
+    unsubscribeConversations();
+  }
 
- currentUser=user;
- document.body.style.visibility="visible";
-
- const q=query(
-  collection(db,"conversations"),
-  where("participants","array-contains",user.uid)
- );
-
- unsubscribe=onSnapshot(q,prepareConversations,error=>{
-  console.error(error);
-  status.textContent="Could not load messages: "+error.message;
- });
+  if (unsubscribeNotifications) {
+    unsubscribeNotifications();
+  }
 });
 
-window.addEventListener("beforeunload",()=>{
- if(unsubscribe)unsubscribe();
-});
 </script>
 
 </body>
