@@ -4,228 +4,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FlixTOK Inbox</title>
+<title>FlixTOK Messages</title>
 <script type="module" src="./auth-guard.js"></script>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-
-body{
-  background:#080808;
-  color:#fff;
-  font-family:Arial,sans-serif;
-  visibility:hidden;
-  padding-bottom:80px;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-header{
-  position:sticky;
-  top:0;
-  z-index:10;
-  background:#080808;
-  padding:18px 16px 13px;
-  border-bottom:1px solid #202020;
+body {
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
+  visibility: hidden;
+  padding-bottom: 85px;
 }
 
-.headerTop{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #080808;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid #222;
 }
 
-h1{
-  font-size:25px;
-  font-weight:700;
+.headerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.newButton{
-  background:transparent;
-  border:0;
-  color:white;
-  font-size:27px;
-  padding:5px 10px;
+h1 {
+  font-size: 25px;
 }
 
-.search{
-  display:flex;
-  align-items:center;
-  background:#202020;
-  border-radius:8px;
-  padding:0 12px;
-  margin-top:17px;
-  height:42px;
-  color:#aaa;
+.newButton {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  padding: 4px 10px;
 }
 
-.search input{
-  background:transparent;
-  border:0;
-  outline:none;
-  color:white;
-  width:100%;
-  padding:10px;
-  font-size:14px;
+.search {
+  display: flex;
+  align-items: center;
+  background: #202020;
+  border-radius: 8px;
+  height: 43px;
+  padding: 0 12px;
+  margin-top: 17px;
+  color: #aaa;
 }
 
-#status{
-  text-align:center;
-  color:#888;
-  font-size:12px;
-  padding:10px;
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  padding: 10px;
+  font-size: 14px;
 }
 
-.list{
-  width:100%;
+#status {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  padding: 12px;
 }
 
-.person{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:13px 16px;
-  min-height:78px;
-  color:white;
-  text-decoration:none;
-  border-bottom:1px solid #191919;
-  width:100%;
-  cursor:pointer;
+.list {
+  width: 100%;
 }
 
-.person:active{
-  background:#171717;
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  min-height: 78px;
+  width: 100%;
+  color: white;
+  text-decoration: none;
+  border-bottom: 1px solid #191919;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.avatar{
-  width:52px;
-  height:52px;
-  border-radius:50%;
-  flex-shrink:0;
-  background:#292929;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  overflow:hidden;
-  font-size:23px;
-  position:relative;
+.person:active {
+  background: #191919;
 }
 
-.avatar img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
+.avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #292929;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 23px;
 }
 
-.notificationAvatar{
-  background:#292929;
-  font-size:24px;
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.details{
-  flex:1;
-  min-width:0;
+.notificationAvatar {
+  background: #292929;
+  font-size: 25px;
 }
 
-.name{
-  font-size:15px;
-  font-weight:600;
-  display:block;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+.details {
+  flex: 1;
+  min-width: 0;
 }
 
-.preview{
-  color:#999;
-  font-size:13px;
-  margin-top:6px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+.name {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.right{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-end;
-  gap:7px;
+.preview {
+  color: #999;
+  font-size: 13px;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.time{
-  color:#777;
-  font-size:11px;
+.right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
 }
 
-.badge{
-  background:#fe2c55;
-  color:white;
-  font-size:10px;
-  border-radius:20px;
-  min-width:19px;
-  text-align:center;
-  padding:4px 6px;
+.time {
+  color: #777;
+  font-size: 11px;
 }
 
-.arrow{
-  color:#777;
-  font-size:22px;
+.badge {
+  background: #fe2c55;
+  color: white;
+  font-size: 10px;
+  border-radius: 20px;
+  min-width: 19px;
+  text-align: center;
+  padding: 4px 6px;
 }
 
-.empty{
-  text-align:center;
-  padding:65px 20px;
-  color:#888;
-  font-size:13px;
+.arrow {
+  color: #777;
+  font-size: 23px;
 }
 
-.empty strong{
-  display:block;
-  font-size:18px;
-  color:white;
-  margin-bottom:9px;
+.empty {
+  text-align: center;
+  padding: 65px 20px;
+  color: #888;
+  font-size: 13px;
 }
 
-nav{
-  position:fixed;
-  bottom:0;
-  left:0;
-  width:100%;
-  background:#111;
-  border-top:1px solid #292929;
-  display:flex;
-  justify-content:space-around;
-  padding:11px 4px calc(11px + env(safe-area-inset-bottom));
-  z-index:20;
+.empty strong {
+  display: block;
+  font-size: 18px;
+  color: white;
+  margin-bottom: 9px;
 }
 
-nav a{
-  position:relative;
-  color:#999;
-  text-decoration:none;
-  text-align:center;
-  font-size:11px;
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #111;
+  border-top: 1px solid #292929;
+  display: flex;
+  justify-content: space-around;
+  padding: 11px 4px calc(11px + env(safe-area-inset-bottom));
+  z-index: 20;
 }
 
-nav a.active{
-  color:#fe2c55;
+nav a {
+  position: relative;
+  color: #999;
+  text-decoration: none;
+  text-align: center;
+  font-size: 11px;
 }
 
-nav span{
-  display:block;
-  font-size:21px;
-  margin-bottom:4px;
+nav a.active {
+  color: #fe2c55;
 }
 
-.navbadge{
-  position:absolute;
-  top:-5px;
-  right:5px;
-  background:#fe2c55;
-  color:white;
-  font-size:9px;
-  border-radius:20px;
-  padding:2px 5px;
+nav span {
+  display: block;
+  font-size: 21px;
+  margin-bottom: 4px;
 }
 
+.navbadge {
+  position: absolute;
+  top: -5px;
+  right: 5px;
+  background: #fe2c55;
+  color: white;
+  font-size: 9px;
+  border-radius: 20px;
+  padding: 2px 5px;
+}
 </style>
 </head>
 
@@ -234,16 +237,12 @@ nav span{
 <header>
   <div class="headerTop">
     <h1>Messages</h1>
-    <button class="newButton" id="newMessage">＋</button>
+    <button class="newButton" id="newMessage" type="button">＋</button>
   </div>
 
   <div class="search">
     <span>⌕</span>
-    <input
-      id="searchInput"
-      placeholder="Search"
-      autocomplete="off"
-    >
+    <input id="searchInput" placeholder="Search" autocomplete="off">
   </div>
 </header>
 
@@ -276,7 +275,7 @@ nav span{
 
 <script type="module">
 
-import {auth,db} from "./firebase.js";
+import { auth, db } from "./firebase.js";
 
 import {
   onAuthStateChanged
@@ -291,368 +290,354 @@ import {
   getDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
-const list=document.getElementById("conversationList");
-const status=document.getElementById("status");
-const searchInput=document.getElementById("searchInput");
-const navBadge=document.getElementById("navBadge");
+const list = document.getElementById("conversationList");
+const status = document.getElementById("status");
+const searchInput = document.getElementById("searchInput");
+const navBadge = document.getElementById("navBadge");
 
-let currentUser=null;
-let conversations=[];
-let notifications=[];
-let unsubscribeConversations=null;
-let unsubscribeNotifications=null;
+let currentUser = null;
+let conversations = [];
+let notifications = [];
 
-const profileCache={};
+const profileCache = {};
 
-function timeAgo(timestamp){
-  if(!timestamp)return "";
+function openNotifications() {
+  window.location.href = new URL("inbox.html", window.location.href).href;
+}
 
-  const date=timestamp.toDate?
-    timestamp.toDate():new Date(timestamp);
+function timeAgo(timestamp) {
+  if (!timestamp) return "";
 
-  const seconds=Math.floor(
-    (Date.now()-date.getTime())/1000
+  const date = timestamp.toDate
+    ? timestamp.toDate()
+    : new Date(timestamp);
+
+  const seconds = Math.floor(
+    (Date.now() - date.getTime()) / 1000
   );
 
-  if(seconds<60)return "now";
-  if(seconds<3600)return Math.floor(seconds/60)+"m";
-  if(seconds<86400)return Math.floor(seconds/3600)+"h";
-  if(seconds<604800)return Math.floor(seconds/86400)+"d";
+  if (seconds < 60) return "now";
+  if (seconds < 3600) return Math.floor(seconds / 60) + "m";
+  if (seconds < 86400) return Math.floor(seconds / 3600) + "h";
+  if (seconds < 604800) return Math.floor(seconds / 86400) + "d";
 
   return date.toLocaleDateString();
 }
 
-function timestampValue(timestamp){
-  if(!timestamp)return 0;
-  if(timestamp.toMillis)return timestamp.toMillis();
-
-  return new Date(timestamp).getTime()||0;
+function timestampValue(timestamp) {
+  if (!timestamp) return 0;
+  if (timestamp.toMillis) return timestamp.toMillis();
+  return new Date(timestamp).getTime() || 0;
 }
 
-async function getProfile(uid){
-  if(profileCache[uid])return profileCache[uid];
+async function getProfile(uid) {
+  if (profileCache[uid]) return profileCache[uid];
 
-  try{
-    const snap=await getDoc(
-      doc(db,"publicProfiles",uid)
-    );
-
-    const data=snap.exists()?snap.data():{};
-    profileCache[uid]=data;
-
+  try {
+    const snap = await getDoc(doc(db, "publicProfiles", uid));
+    const data = snap.exists() ? snap.data() : {};
+    profileCache[uid] = data;
     return data;
-  }catch(error){
-    console.error(error);
+  } catch (error) {
+    console.error("Profile error:", error);
     return {};
   }
 }
 
-function getOtherId(data){
-  return (data.participants||[]).find(
-    id=>id!==currentUser.uid
+function getOtherId(data) {
+  return (data.participants || []).find(
+    id => id !== currentUser.uid
   );
 }
 
-function notificationPreview(data){
-  if(data.message)return data.message;
+function notificationPreview(data) {
+  if (data.message) return data.message;
 
-  if(data.type==="follow")return "Started following you";
-  if(data.type==="like")return "Liked your video";
-  if(data.type==="comment")return "Commented on your video";
+  if (data.type === "follow") return "Started following you";
+  if (data.type === "like") return "Liked your video";
+  if (data.type === "comment") return "Commented on your video";
 
   return "You have a new notification";
 }
 
-function render(){
+function render() {
+  const term = searchInput.value.toLowerCase().trim();
 
-  const term=searchInput.value.toLowerCase().trim();
-
-  const filteredConversations=conversations.filter(c=>{
-    return c.displayName.toLowerCase().includes(term)||
-      c.lastMessage.toLowerCase().includes(term);
-  });
-
-  const filteredNotifications=notifications.filter(n=>{
-    return "notifications".includes(term)||
-      notificationPreview(n).toLowerCase().includes(term)||
-      (n.actorName||"").toLowerCase().includes(term);
-  });
-
-  const unreadNotifications=notifications.filter(
-    n=>n.read!==true
-  ).length;
-
-  const unreadMessages=conversations.reduce(
-    (total,c)=>total+c.unread,0
+  const filteredConversations = conversations.filter(c =>
+    c.displayName.toLowerCase().includes(term) ||
+    c.lastMessage.toLowerCase().includes(term)
   );
 
-  const totalUnread=unreadNotifications+unreadMessages;
+  const filteredNotifications = notifications.filter(n =>
+    "notifications".includes(term) ||
+    notificationPreview(n).toLowerCase().includes(term) ||
+    (n.actorName || "").toLowerCase().includes(term)
+  );
 
-  if(totalUnread>0){
-    navBadge.style.display="block";
-    navBadge.textContent=totalUnread>99?"99+":totalUnread;
-  }else{
-    navBadge.style.display="none";
+  const unreadNotifications = notifications.filter(
+    n => n.read !== true
+  ).length;
+
+  const unreadMessages = conversations.reduce(
+    (total, c) => total + c.unread, 0
+  );
+
+  const totalUnread = unreadNotifications + unreadMessages;
+
+  if (totalUnread > 0) {
+    navBadge.style.display = "block";
+    navBadge.textContent = totalUnread > 99 ? "99+" : totalUnread;
+  } else {
+    navBadge.style.display = "none";
   }
 
-  list.innerHTML="";
+  list.innerHTML = "";
 
-  // Notifications always appear at the top.
+  // Notifications row
 
-  if("notifications".includes(term)||
-     filteredNotifications.length>0){
+  if (
+    "notifications".includes(term) ||
+    filteredNotifications.length > 0
+  ) {
+    const notificationRow = document.createElement("div");
+    notificationRow.className = "person";
+    notificationRow.setAttribute("role", "link");
+    notificationRow.setAttribute("tabindex", "0");
+    notificationRow.setAttribute("aria-label", "Open Notifications");
 
-    const notificationRow=document.createElement("a");
+    notificationRow.addEventListener("click", openNotifications);
 
-    notificationRow.href="inbox.html";
-    notificationRow.className="person";
+    notificationRow.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openNotifications();
+      }
+    });
 
-    const avatar=document.createElement("div");
-    avatar.className="avatar notificationAvatar";
-    avatar.textContent="🔔";
+    const avatar = document.createElement("div");
+    avatar.className = "avatar notificationAvatar";
+    avatar.textContent = "🔔";
 
-    const details=document.createElement("div");
-    details.className="details";
+    const details = document.createElement("div");
+    details.className = "details";
 
-    const name=document.createElement("span");
-    name.className="name";
-    name.textContent="Notifications";
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = "Notifications";
 
-    const preview=document.createElement("p");
-    preview.className="preview";
+    const preview = document.createElement("p");
+    preview.className = "preview";
 
-    if(notifications.length){
-      const latest=notifications.slice().sort(
-        (a,b)=>timestampValue(b.createdAt)-
-          timestampValue(a.createdAt)
-      )[0];
+    const latest = notifications.slice().sort(
+      (a, b) =>
+        timestampValue(b.createdAt) -
+        timestampValue(a.createdAt)
+    )[0];
 
-      preview.textContent=
-        (latest.actorName?latest.actorName+": ":"")+
+    if (latest) {
+      preview.textContent =
+        (latest.actorName ? latest.actorName + ": " : "") +
         notificationPreview(latest);
-    }else{
-      preview.textContent="Likes, comments and new followers";
+    } else {
+      preview.textContent = "Likes, comments and new followers";
     }
 
-    const right=document.createElement("div");
-    right.className="right";
+    details.append(name, preview);
 
-    const time=document.createElement("span");
-    time.className="time";
+    const right = document.createElement("div");
+    right.className = "right";
 
-    if(notifications.length){
-      const latest=notifications.slice().sort(
-        (a,b)=>timestampValue(b.createdAt)-
-          timestampValue(a.createdAt)
-      )[0];
-
-      time.textContent=timeAgo(latest.createdAt);
-    }
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = latest ? timeAgo(latest.createdAt) : "";
 
     right.appendChild(time);
 
-    if(unreadNotifications>0){
-      const badge=document.createElement("span");
-      badge.className="badge";
-      badge.textContent=unreadNotifications>99?
-        "99+":unreadNotifications;
-
+    if (unreadNotifications > 0) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent =
+        unreadNotifications > 99 ? "99+" : unreadNotifications;
       right.appendChild(badge);
     }
 
-    const arrow=document.createElement("span");
-    arrow.className="arrow";
-    arrow.textContent="›";
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.textContent = "›";
     right.appendChild(arrow);
 
-    details.append(name,preview);
-    notificationRow.append(avatar,details,right);
-
+    notificationRow.append(avatar, details, right);
     list.appendChild(notificationRow);
   }
 
-  // Conversations underneath Notifications.
+  // Conversations
 
-  const items=filteredConversations.slice().sort(
-    (a,b)=>timestampValue(b.updatedAt)-
+  const items = filteredConversations.slice().sort(
+    (a, b) =>
+      timestampValue(b.updatedAt) -
       timestampValue(a.updatedAt)
   );
 
-  items.forEach(c=>{
+  items.forEach(c => {
+    const item = document.createElement("a");
+    item.className = "person";
+    item.href = "chat.html?user=" + encodeURIComponent(c.otherId);
 
-    const item=document.createElement("a");
-    item.className="person";
-    item.href="chat.html?user="+
-      encodeURIComponent(c.otherId);
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
 
-    const avatar=document.createElement("div");
-    avatar.className="avatar";
-
-    if(c.photo){
-      const img=document.createElement("img");
-      img.src=c.photo;
-      img.alt="";
+    if (c.photo) {
+      const img = document.createElement("img");
+      img.src = c.photo;
+      img.alt = "";
       avatar.appendChild(img);
-    }else{
-      avatar.textContent=
-        (c.displayName||"U").charAt(0).toUpperCase();
+    } else {
+      avatar.textContent =
+        (c.displayName || "U").charAt(0).toUpperCase();
     }
 
-    const details=document.createElement("div");
-    details.className="details";
+    const details = document.createElement("div");
+    details.className = "details";
 
-    const name=document.createElement("span");
-    name.className="name";
-    name.textContent=c.displayName;
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = c.displayName;
 
-    const preview=document.createElement("p");
-    preview.className="preview";
-    preview.textContent=c.lastMessage||"Start a conversation";
+    const preview = document.createElement("p");
+    preview.className = "preview";
+    preview.textContent = c.lastMessage || "Start a conversation";
 
-    details.append(name,preview);
+    details.append(name, preview);
 
-    const right=document.createElement("div");
-    right.className="right";
+    const right = document.createElement("div");
+    right.className = "right";
 
-    const time=document.createElement("span");
-    time.className="time";
-    time.textContent=timeAgo(c.updatedAt);
-
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = timeAgo(c.updatedAt);
     right.appendChild(time);
 
-    if(c.unread>0){
-      const badge=document.createElement("span");
-      badge.className="badge";
-      badge.textContent=c.unread>99?"99+":c.unread;
+    if (c.unread > 0) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = c.unread > 99 ? "99+" : c.unread;
       right.appendChild(badge);
     }
 
-    item.append(avatar,details,right);
+    item.append(avatar, details, right);
     list.appendChild(item);
   });
 
-  if(!filteredConversations.length&&
-     !filteredNotifications.length){
+  if (!filteredConversations.length && !filteredNotifications.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
 
-    const empty=document.createElement("div");
-    empty.className="empty";
+    const heading = document.createElement("strong");
+    heading.textContent = term ? "No results found" : "Your inbox is empty";
 
-    const heading=document.createElement("strong");
-    heading.textContent=term?
-      "No results found":"Your inbox is empty";
+    const message = document.createElement("p");
+    message.textContent = term
+      ? "Try another search."
+      : "Your messages will appear here.";
 
-    const message=document.createElement("p");
-    message.textContent=term?
-      "Try another search.":
-      "Your messages will appear here.";
-
-    empty.append(heading,message);
+    empty.append(heading, message);
     list.appendChild(empty);
   }
 
-  status.textContent="";
+  status.textContent = "";
 }
 
-async function prepareConversations(snapshot){
+async function prepareConversations(snapshot) {
+  const results = await Promise.all(
+    snapshot.docs.map(async item => {
+      const data = item.data();
+      const otherId = getOtherId(data);
 
-  const results=await Promise.all(
-    snapshot.docs.map(async item=>{
+      if (!otherId) return null;
 
-      const data=item.data();
-      const otherId=getOtherId(data);
+      const profile = await getProfile(otherId);
+      const names = data.names || {};
 
-      if(!otherId)return null;
-
-      const profile=await getProfile(otherId);
-      const names=data.names||{};
-
-      return{
-        id:item.id,
+      return {
+        id: item.id,
         otherId,
 
         displayName:
-          profile.fullName||
-          profile.username||
-          names[otherId]||
+          profile.fullName ||
+          profile.username ||
+          names[otherId] ||
           "FlixTOK User",
 
         photo:
-          profile.profilePicture||
-          profile.photoURL||
-          profile.photoUrl||
+          profile.profilePicture ||
+          profile.photoURL ||
+          profile.photoUrl ||
           "",
 
-        lastMessage:data.lastMessage||"",
-        updatedAt:data.updatedAt,
+        lastMessage: data.lastMessage || "",
+        updatedAt: data.updatedAt,
 
-        unread:Number(
-          data.unreadCounts?.[currentUser.uid]||0
+        unread: Number(
+          data.unreadCounts?.[currentUser.uid] || 0
         )
       };
     })
   );
 
-  conversations=results.filter(Boolean);
+  conversations = results.filter(Boolean);
   render();
 }
 
-searchInput.addEventListener("input",render);
+searchInput.addEventListener("input", render);
 
-document.getElementById("newMessage").onclick=()=>{
-  location.href="discover.html";
-};
+document.getElementById("newMessage").addEventListener("click", () => {
+  window.location.href = "discover.html";
+});
 
-onAuthStateChanged(auth,user=>{
-
-  if(!user){
-    location.replace("login.html");
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    window.location.replace("login.html");
     return;
   }
 
-  currentUser=user;
-  document.body.style.visibility="visible";
+  currentUser = user;
+  document.body.style.visibility = "visible";
 
-  const conversationsQuery=query(
-    collection(db,"conversations"),
-    where("participants","array-contains",user.uid)
+  const conversationsQuery = query(
+    collection(db, "conversations"),
+    where("participants", "array-contains", user.uid)
   );
 
-  unsubscribeConversations=onSnapshot(
+  onSnapshot(
     conversationsQuery,
     prepareConversations,
-    error=>{
-      console.error(error);
-      status.textContent="Could not load messages: "+error.message;
+    error => {
+      console.error("Messages error:", error);
+      status.textContent = "Could not load messages: " + error.message;
     }
   );
 
-  const notificationsQuery=query(
-    collection(db,"notifications"),
-    where("recipientId","==",user.uid)
+  const notificationsQuery = query(
+    collection(db, "notifications"),
+    where("recipientId", "==", user.uid)
   );
 
-  unsubscribeNotifications=onSnapshot(
+  onSnapshot(
     notificationsQuery,
-    snapshot=>{
-
-      notifications=snapshot.docs.map(item=>({
-        id:item.id,
+    snapshot => {
+      notifications = snapshot.docs.map(item => ({
+        id: item.id,
         ...item.data()
       }));
 
       render();
     },
-    error=>{
-      console.error(error);
-      status.textContent="Could not load notifications: "+error.message;
+    error => {
+      console.error("Notifications error:", error);
+      status.textContent =
+        "Could not load notifications: " + error.message;
     }
   );
-
-});
-
-window.addEventListener("beforeunload",()=>{
-  if(unsubscribeConversations)unsubscribeConversations();
-  if(unsubscribeNotifications)unsubscribeNotifications();
 });
 
 </script>
